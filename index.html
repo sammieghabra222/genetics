@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Unravel: the human genome, one thread at a time</title>
+<meta name="description" content="Pull on a chromosome, unravel it, and zoom down to the letters of human DNA.">
+<meta name="theme-color" content="#C9D3F7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='15' cy='15' r='13' fill='%23E8325A'/%3E%3Cpath d='M4 12q11-9 22 1M3 18q12-9 23 1M7 24q9-7 17-1M20 27q6 3 11 1' fill='none' stroke='%232B1744' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="stage"></div><div id="ui"></div>
+<div id="boot" class="boot" role="status">
+<svg viewBox="0 0 210 190" aria-hidden="true">
+<path class="boot-loose" d="M112 156 C150 172 158 140 184 150 S196 186 160 184 S96 176 40 182" fill="none" stroke="#E8325A" stroke-width="9" stroke-linecap="round"/>
+<g class="boot-ball"><circle cx="86" cy="92" r="66" fill="#E8325A"/><g fill="none" stroke="#B41F47" stroke-width="6" stroke-linecap="round"><path d="M28 76 Q82 28 142 66M24 98 Q84 46 149 88M34 122 Q92 72 148 110M54 146 Q100 104 138 132"/><path d="M62 34 Q40 72 58 104M88 28 Q66 60 76 92" stroke="#FF7E96"/></g></g>
+</svg>
+<p class="boot-title" id="boot-title">Finding the end of the thread</p>
+<p id="boot-text">24 chromosomes, 3.1 billion letters. One moment.</p>
+</div>
+<noscript><p style="padding:24px;font-family:sans-serif">Unravel needs JavaScript to draw the genome.</p></noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Engine dev</title>
+<style>html,body{margin:0;height:100%;overflow:hidden}#stage{position:fixed;inset:0}</style></head>
+<body><div id="stage"></div>
+<script type="module">
+import { createEngine } from '/src/engine/index.ts';
+import { mockData, fileData } from '/src/engine/mock.ts';
+const q = new URLSearchParams(location.search);
+let data = null;
+if (!q.has('mock')) {
+  try { const m = import.meta.glob('/src/data/store.ts'); const k = Object.keys(m)[0]; if (k) { const s = await m[k](); data = await s.createStore(); } }
+  catch (e) { console.info('Real data not ready, using mock:', e.message); }
+}
+if (!data && !q.has('mock')) data = await fileData().catch(() => null);
+window.realData = !!data; data ||= mockData(); window.store = data;
+const e = createEngine(document.getElementById('stage'), data, { quality: q.get('q') || 'auto' });
+window.log = []; for (const ev of ['view','pickChrom','pickGene','pickPin','pickBase']) e.on(ev, v => window.log.push([ev, v]));
+window.engine = e;
+</script></body></html>

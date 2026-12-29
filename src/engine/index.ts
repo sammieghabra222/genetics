@@ -692,7 +692,7 @@ export function createEngine(el: HTMLElement, data: EngineData, opts: EngineOpti
   const PXinv = (sx: number) => sx - cx();
 
   // ---------- frame ----------
-  let prev = 0, slow = 0, frames = 0, sluggish = false;
+  let prev = 0, slow = 0, frames = 0, sluggish = false, sharp = false, tried: { dpr: number; ms: number } | null = null;
   const stats = { ms: 0, cpu: 0 };
   function wake() { awakeUntil = Math.max(awakeUntil, performance.now() + 7000); if (!raf && !dead && !document.hidden) { prev = performance.now(); raf = requestAnimationFrame(frame); } }
   function frame(now: number) {
@@ -742,7 +742,13 @@ export function createEngine(el: HTMLElement, data: EngineData, opts: EngineOpti
     emitView();
     stats.cpu = lerp(stats.cpu, cpu, 0.1); stats.ms = lerp(stats.ms, rawDt * 1000, 0.1);
     // adaptive resolution if a machine cannot keep up
-    if (opts.quality !== 'high' && rawDt < 0.3 && ++frames > 20) { slow = lerp(slow, rawDt * 1000, 0.04); if (slow > 27 && dpr > 1) { dpr = Math.max(1, dpr - 0.35); gl.setPixelRatio(dpr); gl.setSize(W, H, false); slow = 16; frames = 0; } else if (slow > 70 && dpr <= 1) sluggish = true; } // no real graphics card: stop swaying when nobody is touching it
+    if (opts.quality !== 'high' && rawDt < 0.3) {
+      slow = frames++ ? lerp(slow, rawDt * 1000, 0.04) : rawDt * 1000;
+      const setDpr = (v: number) => { dpr = v; gl.setPixelRatio(dpr); gl.setSize(W, H, false); frames = 0; };
+      if (tried && frames > 80) { if (slow > tried.ms * 0.88) { sharp = true; setDpr(tried.dpr); } tried = null; } // fewer pixels did not help: the browser is capping frames, so stay sharp
+      else if (!tried && !sharp && frames > 80 && slow > 27 && dpr > 1) { tried = { dpr, ms: slow }; setDpr(Math.max(1, dpr - 0.35)); }
+      if (slow > 70 && frames > 80) sluggish = true;
+    } // no real graphics card: stop swaying when nobody is touching it
     if (flight || busy || Math.abs(td - d) > 1e-5 || Math.abs(vel) > 2 || (!reduced.matches && !sluggish && now < awakeUntil) || (reduced.matches && now < lastInput + 900)) raf = requestAnimationFrame(frame);
   }
 

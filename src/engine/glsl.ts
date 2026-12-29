@@ -159,6 +159,7 @@ uniform sampler2D uAtlas; uniform vec3 uCol[5];
 in vec2 vP; flat in vec4 vB; flat in vec4 vC; flat in vec2 vH;
 out vec4 o;
 void main(){
+  float g=min(vH.x*1.62, vH.y*1.5); vec2 uv=vP/g+.5, gx=dFdx(uv), gy=dFdy(uv); // before any branch, or edges pick the wrong mip
   float r=min(vH.x,vH.y); r=min(r, max(5.,vH.x));
   float rr = vB.w>.5&&vB.w<1.5 ? min(18.,vH.x) : r;
   vec2 q=vP-clamp(vP,-(vH-rr),vH-rr);
@@ -177,9 +178,8 @@ void main(){
   float sheen=smoothstep(.93,1.,dot(n,normalize(vec3(-.36,.55,.95)))); c+=sheen*.07;
   if(vB.w>1.5) c=mix(vec3(.38,.29,.5),vec3(.52,.43,.64),l)*vC.x;
   if(vB.z>.01){
-    float g=min(vH.x*1.62, vH.y*1.5); vec2 uv=vP/g+.5;
     if(all(greaterThan(uv,vec2(0.)))&&all(lessThan(uv,vec2(1.)))){
-      float m=texture(uAtlas, vec2((uv.x+floor(vB.y+.5))/5., uv.y)).r;
+      float m=textureGrad(uAtlas, vec2((uv.x+floor(vB.y+.5))/5., uv.y), gx*vec2(.2,1.), gy*vec2(.2,1.)).r;
       c=mix(c, vec3(.169,.09,.267), m*vB.z);
     }
   }

@@ -2,7 +2,7 @@
 // All base-pair maths happens here in doubles; the GPU only ever sees positions relative to the view.
 //
 // Depth is ONE number, `d`:  0 grid of skeins, 1 one coiled chromosome, 2 whole thread, >2 zoom: span = length * e^(-4(d-2)).
-import '@fontsource/bagel-fat-one';
+import '@fontsource/bagel-fat-one/latin-400.css';
 import '@fontsource-variable/figtree';
 import { ColorManagement, LinearSRGBColorSpace, Scene, Camera, WebGLRenderer } from 'three';
 import type { Base, ChromId, Engine, EngineData, Gene, GeneModel, Level, Pin, View } from '../types';

@@ -2,7 +2,7 @@ import type { ChromId, Engine, Gene, Level, SearchHit, Store, View } from '../ty
 import { createAbout } from './about';
 import { createBaseCard } from './basecard';
 import { chromName, letterSpan, SPAN, type Ctx, type PanelView, type Route } from './ctx';
-import { big, h, isPhone, num } from './dom';
+import { big, h, isPhone, num, onPhoneChange } from './dom';
 import { createHints } from './hints';
 import { createPeoples } from './peoples';
 import { geneMid, geneSpan, genePanel } from './panels/gene';
@@ -101,7 +101,11 @@ export function createUI(root: HTMLElement, store: Store, engine: Engine): void 
   const wordmark = h('a', { class: 'wordmark', href: '#/', onclick: (e: Event) => { e.preventDefault(); navigate({ k: 'home' }, true); } }, 'Unravel');
   const tagline = h('p', { class: 'tagline' }, 'Your DNA is thread. Pick a strand and pull.');
   const aboutBtn = h('button', { type: 'button', class: 'about-btn', onclick: () => about.open() }, 'About');
-  const mapBtn = h('button', { type: 'button', class: 'map-btn', onclick: () => navigate({ k: 'peoples' }, true) }, 'Neighbours');
+  // There is no room for the long word beside the wordmark on a phone.
+  const mapBtn = h('button', { type: 'button', class: 'map-btn', 'aria-label': 'Closest neighbours map', onclick: () => navigate({ k: 'peoples' }, true) });
+  const nameMapBtn = (): void => { mapBtn.textContent = isPhone() ? 'Map' : 'Neighbours'; };
+  nameMapBtn();
+  onPhoneChange(nameMapBtn);
   const crumbs = h('ol'), readout = h('p', { class: 'readout' });
   const place = h('nav', { class: 'place', 'aria-label': 'Where you are' }, crumbs, readout);
   const tags = h('div', { class: 'tags', role: 'group', 'aria-label': 'Stories to play' }, ...store.stories.map((st, i) =>

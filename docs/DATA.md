@@ -17,8 +17,34 @@ This build: 29 December 2026.
 | MedlinePlus Genetics `ghr-summaries.xml` | plain summaries of genes and conditions | 29 Dec 2026 | public domain. "Courtesy of MedlinePlus from the National Library of Medicine" |
 | NCBI MedGen `MGCONSO`, `MGDEF` | synonyms; short definitions from MONDO, Orphanet, NCI, MeSH and HPO only | 29 Dec 2026 | credit each source; MONDO and Orphanet are CC BY 4.0. GeneReviews and OMIM text is left out |
 | dbSNP common variants, build 151 | ref and alt letters for GWAS variants | 23 Apr 2018 | public domain |
+| gnomAD v3.1.2 HGDP + 1000 Genomes | allele frequency per sampled population, for the neighbours map | 3.1.2 release | free to use, credit gnomAD, HGDP and the 1000 Genomes Project |
+| Natural Earth 1:110m land, via `world-atlas` | the coastlines on the map | — | public domain |
 
 Story text and its percentages come from the papers listed in each story in `src/data/stories.ts`.
+
+## The neighbours map
+
+`public/data/peoples.json` and `public/data/peoples-freq.bin` are made by `scripts/grab_peoples.py`
+and `scripts/build_peoples.py`, from the gnomAD HGDP + 1000 Genomes release.
+
+- **Who.** 76 sampled populations: 52 from the Human Genome Diversity Project, 24 from the 1000 Genomes
+  Project. Two more, the HGDP Colombian and Lahu samples, are dropped because fewer than six people in
+  them survived gnomAD's quality filters. Names, coordinates, sample sizes and regions come from the
+  release's own sample metadata, not from us. The display names and the search words are in
+  `scripts/peoples_meta.py`, as is the list of things people may type that nothing here answers to.
+- **Which variants.** 15,185 biallelic single-letter variants, drawn at random offsets across chromosomes
+  1 to 22. A variant is kept only where every population was read to at least 60% of its usual depth, and
+  where the commonest and rarest populations differ by at least 10 points, so the file is not mostly
+  variants that say nothing. Half the slots go to the widest-spread variants and half to a random draw of
+  the rest, so the shipped sample still shows how little the typical variant moves.
+- **Distance** is Hudson's Fst as a ratio of averages (Bhatia et al. 2013), which is the estimator that
+  does not blow up when a sample is small. Everything else the page shows, including which variants two
+  peoples differ at most, is worked out in the browser from the frequency table.
+- **`peoples-freq.bin`** is one byte per population per variant, row-major, population order as in
+  `pops`: the alternate allele's frequency times 254, rounded.
+- **Limits.** Most of the world was never sampled. Sample sizes run from 6 people to 179, so the small
+  ones are noisy. These are populations sampled at a place, not races and not religions; the map says so
+  rather than inventing a pin for a word with no sample behind it.
 
 ## Rebuild
 

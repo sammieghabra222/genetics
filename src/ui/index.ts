@@ -4,6 +4,7 @@ import { createBaseCard } from './basecard';
 import { chromName, letterSpan, SPAN, type Ctx, type PanelView, type Route } from './ctx';
 import { big, h, isPhone, num } from './dom';
 import { createHints } from './hints';
+import { createPeoples } from './peoples';
 import { geneMid, geneSpan, genePanel } from './panels/gene';
 import { storyPanel } from './panels/story';
 import { traitPanel } from './panels/trait';
@@ -12,6 +13,8 @@ import { createSearch } from './search';
 import { createSheet } from './sheet';
 
 export function parseHash(hash: string): Route {
+  const nb = /^#\/neighbours(?:\/([a-z0-9]+))?(?:\/([a-z0-9]+))?\/?$/.exec(hash);
+  if (nb) return { k: 'peoples', a: nb[1], b: nb[2] };
   const m = /^#\/(gene|trait|story|at)\/(.+)$/.exec(hash);
   if (!m) return { k: 'home' };
   let id = m[2];
@@ -21,7 +24,10 @@ export function parseHash(hash: string): Route {
   return p ? { k: 'at', chrom: p[1].toUpperCase(), pos: +p[2].replace(/,/g, ''), span: p[3] ? +p[3] : undefined } : { k: 'home' };
 }
 const toHash = (r: Route): string =>
-  r.k === 'home' ? '#/' : r.k === 'at' ? `#/at/${r.chrom}:${r.pos}${r.span && r.span > SPAN.letters + 6 ? `:${r.span}` : ''}` : `#/${r.k}/${encodeURIComponent(r.id).replace(/%3A/g, ':')}`;
+  r.k === 'home' ? '#/'
+    : r.k === 'peoples' ? `#/neighbours${r.a ? `/${r.a}` : ''}${r.a && r.b ? `/${r.b}` : ''}`
+      : r.k === 'at' ? `#/at/${r.chrom}:${r.pos}${r.span && r.span > SPAN.letters + 6 ? `:${r.span}` : ''}`
+        : `#/${r.k}/${encodeURIComponent(r.id).replace(/%3A/g, ':')}`;
 
 export function createUI(root: HTMLElement, store: Store, engine: Engine): void {
   let view: View = engine.view();
@@ -78,16 +84,31 @@ export function createUI(root: HTMLElement, store: Store, engine: Engine): void 
   const card = createBaseCard(ctx, geneAt);
   const hideCard = (): void => card.hide();
 
+  const peoples = createPeoples(
+    ctx,
+    (pa, pb) => {
+      const r: Route = { k: 'peoples', a: pa ?? undefined, b: pb ?? undefined };
+      if (toHash(r) !== location.hash) history.pushState(null, '', toHash(r));
+      route = r;
+    },
+    () => navigate(lastPlaceRoute(), true),
+  );
+  /** Where the dive was when the map took over. */
+  const lastPlaceRoute = (): Route => (view.level === 'all' || !view.chrom
+    ? { k: 'home' }
+    : { k: 'at', chrom: view.chrom, pos: Math.round(view.center), span: Math.round(view.span) });
+
   const wordmark = h('a', { class: 'wordmark', href: '#/', onclick: (e: Event) => { e.preventDefault(); navigate({ k: 'home' }, true); } }, 'Unravel');
   const tagline = h('p', { class: 'tagline' }, 'Your DNA is thread. Pick a strand and pull.');
   const aboutBtn = h('button', { type: 'button', class: 'about-btn', onclick: () => about.open() }, 'About');
+  const mapBtn = h('button', { type: 'button', class: 'map-btn', onclick: () => navigate({ k: 'peoples' }, true) }, 'Neighbours');
   const crumbs = h('ol'), readout = h('p', { class: 'readout' });
   const place = h('nav', { class: 'place', 'aria-label': 'Where you are' }, crumbs, readout);
   const tags = h('div', { class: 'tags', role: 'group', 'aria-label': 'Stories to play' }, ...store.stories.map((st, i) =>
     h('button', { type: 'button', class: `tag tag-${i % 7}`, onclick: () => navigate({ k: 'story', id: st.id }, true) }, h('span', { class: 'tag-paper' }, h('span', { class: 'tag-hook' }, st.hook)))));
 
   root.classList.add('ui');
-  root.append(h('header', { class: 'top' }, h('h1', null, wordmark), tagline, search.el, aboutBtn), sheet.el, place, tags, ruler.el, hints.el, offline, card.el, live, about.el);
+  root.append(h('header', { class: 'top' }, h('h1', null, wordmark), tagline, search.el, mapBtn, aboutBtn), sheet.el, place, tags, ruler.el, hints.el, offline, card.el, live, about.el, peoples.el);
 
   // ---------- layout ----------
   let insetKey = '';
@@ -102,7 +123,10 @@ export function createUI(root: HTMLElement, store: Store, engine: Engine): void 
     if (key !== insetKey) { insetKey = key; engine.setInsets(v); }
   }
   function layout(): void {
-    const home = view.level === 'all' && !panel && !(flying && route.k !== 'home');
+    const onMap = peoples.isOpen();
+    const home = view.level === 'all' && !panel && !onMap && !(flying && route.k !== 'home');
+    root.classList.toggle('is-map', onMap);
+    for (const el of [search.el, place, ruler.el, hints.el, card.el, mapBtn, aboutBtn]) el.inert = onMap;
     root.classList.toggle('is-home', home);
     root.classList.toggle('has-panel', !!panel);
     root.dataset.level = view.level;
@@ -162,7 +186,7 @@ export function createUI(root: HTMLElement, store: Store, engine: Engine): void 
   }
   /** With no panel open the address follows the view, without filling the history. */
   function syncHash(): void {
-    if (panel || flying) return;
+    if (panel || flying || peoples.isOpen()) return;
     const r: Route = view.level === 'all' || !view.chrom ? { k: 'home' } : { k: 'at', chrom: view.chrom, pos: Math.round(view.center), span: Math.round(view.span) };
     if (toHash(r) === location.hash || (r.k === 'home' && route.k === 'home')) return;
     if (route.k === 'home' && r.k === 'at') history.pushState(null, '', toHash(r)); else history.replaceState(null, '', toHash(r));
@@ -174,6 +198,18 @@ export function createUI(root: HTMLElement, store: Store, engine: Engine): void 
     const active = document.activeElement as HTMLElement | null;
     if (push && toHash(r) !== location.hash) history.pushState(null, '', toHash(r));
     clearTimeout(hashTimer);
+    if (r.k === 'peoples') {
+      route = r;
+      panel?.destroy?.();
+      panel = null;
+      sheet.close();
+      hideCard();
+      document.title = 'Closest neighbours · Unravel';
+      peoples.open(r.a ?? null, r.b ?? null);
+      layout();
+      return;
+    }
+    if (peoples.isOpen()) peoples.close();
     let next: PanelView | null = null;
     const id = 'id' in r ? r.id : '';
     if (r.k === 'gene') { const g = store.gene(id); if (g) next = genePanel(ctx, g); }
@@ -254,7 +290,8 @@ export function createUI(root: HTMLElement, store: Store, engine: Engine): void 
   addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     if (about.el.open || e.ctrlKey || e.metaKey || e.altKey || /^(input|textarea|select)$/i.test(t.tagName)) return;
-    if (e.key === '/') { e.preventDefault(); search.focus(); }
+    if (e.key === 'Escape' && peoples.isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); navigate(lastPlaceRoute(), true); }
+    else if (e.key === '/' && !peoples.isOpen()) { e.preventDefault(); search.focus(); }
     else if (e.key === 'Escape' && (!card.el.hidden || panel)) {
       e.preventDefault(); e.stopImmediatePropagation();
       if (!card.el.hidden) hideCard(); else closePanel();

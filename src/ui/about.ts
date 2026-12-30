@@ -15,6 +15,9 @@ export function createAbout(): { el: HTMLDialogElement; open(): void } {
       h('li', null, 'The colors are ours. DNA has none.'),
       h('li', null, 'You have two copies of chromosomes 1 to 22. We hang one of each, plus X and Y.'),
       h('li', null, 'Most traits come from many small nudges plus your surroundings. “Linked to” means people who have the letter show the trait a little more often. It does not mean the letter causes it.')),
+    h('h3', null, 'About the neighbours map'),
+    h('p', null, 'The map shows the 76 places on Earth where people were sampled for the two big open reference projects. They are sampled populations, not races and not religions: a faith is something people join and leave, so it has no DNA of its own, and the handful of religious communities on the map are there because they were sampled as communities, not because belief is heritable. Most of the world is missing, and where it is missing the map says so instead of guessing.'),
+    h('p', null, 'Two peoples almost never differ in which letters they carry, only in how common each letter is. Every comparison is built from a genome-wide sample of 15,185 common variants, so it is a fair sample rather than a cherry-picked one, but it is a sample: the numbers would shift a little with a different draw. The distance shown is Fst. Groups with only a handful of people sequenced carry more noise, which is why each one shows its sample size.'),
     h('h3', null, 'Not medical advice'),
     h('p', null, 'Nothing here can tell you about your own health. For that, talk to a doctor or a genetic counsellor.'),
     h('h3', null, 'Where it comes from'),
@@ -25,7 +28,9 @@ export function createAbout(): { el: HTMLDialogElement; open(): void } {
       src('GWAS Catalog, December 8, 2026', 'https://www.ebi.ac.uk/gwas/', 'Links between variants and traits, from NHGRI and EMBL-EBI'),
       src('ClinVar, December 28, 2026', 'https://www.ncbi.nlm.nih.gov/clinvar/', 'Variants and diseases, reported by labs'),
       src('MedlinePlus Genetics', 'https://medlineplus.gov/genetics/', 'Plain-language gene summaries'),
-      src('NCBI Gene', 'https://www.ncbi.nlm.nih.gov/gene', 'Gene names and summaries')));
+      src('NCBI Gene', 'https://www.ncbi.nlm.nih.gov/gene', 'Gene names and summaries'),
+      src('gnomAD v3.1.2, HGDP and 1000 Genomes', 'https://gnomad.broadinstitute.org/downloads#v3-hgdp-1kg', 'Allele frequencies for the 76 sampled peoples, from the Human Genome Diversity Project and the 1000 Genomes Project'),
+      src('Natural Earth', 'https://www.naturalearthdata.com/', 'The coastlines on the map')));
   el.addEventListener('click', (e) => { if (e.target === el) el.close(); });
   return { el, open: () => el.showModal() };
 }

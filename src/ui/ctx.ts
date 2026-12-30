@@ -3,7 +3,8 @@ import type { ChromId, Engine, Pin, SearchHit, Store, View } from '../types';
 export type Route =
   | { k: 'home' }
   | { k: 'gene' | 'trait' | 'story'; id: string }
-  | { k: 'at'; chrom: ChromId; pos: number; span?: number };
+  | { k: 'at'; chrom: ChromId; pos: number; span?: number }
+  | { k: 'peoples'; a?: string; b?: string };
 
 export interface Ctx {
   store: Store;

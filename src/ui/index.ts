@@ -167,7 +167,7 @@ export function createUI(root: HTMLElement, store: Store, engine: Engine): void 
     const c = v.chrom ? chromOf(v.chrom) : undefined;
     const line = v.level === 'all' ? '3.1 billion letters in 24 skeins'
       : v.level === 'chromosome' && c ? `${big(c.length)} letters, ${num(c.geneCount)} genes`
-      : `${isPhone() ? `${big(v.span)} letters across` : `${big(v.span)} letters across, around number ${num(v.center)}`}${!gene && v.level === 'letters' ? ', between genes' : ''}`;
+      : `${innerWidth <= 1180 ? `${big(v.span)} letters across` : `${big(v.span)} letters across, around number ${num(v.center)}`}${!gene && v.level === 'letters' ? ', between genes' : ''}`;
     if (readout.textContent !== line) readout.textContent = line;
     const key = items.map((x) => x.text + !!x.go).join('|');
     if (key === placeKey) return;

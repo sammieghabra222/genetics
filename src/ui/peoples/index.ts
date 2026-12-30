@@ -1,7 +1,7 @@
 // "Closest neighbours": pick a sampled people, see who their DNA sits nearest,
 // then open any two side by side and look at the places they differ.
 import type { Ctx } from '../ctx';
-import { big, h, icon, isPhone, num, plural } from '../dom';
+import { big, h, icon, isPhone, num, onPhoneChange, plural } from '../dom';
 import { findPeople, loadPeoples, missingAnswer, type Compare, type People, type Peoples } from './data';
 import { createMap, heat, REGION_DYE, type MapView } from './map';
 
@@ -31,7 +31,14 @@ export function createPeoples(ctx: Ctx, onRoute: (a: string | null, b: string | 
 
   const side = h('div', { class: 'peoples-side' });
   const stage = h('div', { class: 'peoples-stage' });
-  const modeBtn = h('button', { type: 'button', class: 'btn btn-ghost mode-btn', 'aria-pressed': 'false' }, 'Genetic space');
+  const modeBtn = h('button', { type: 'button', class: 'btn btn-ghost mode-btn', 'aria-pressed': 'false', 'aria-label': 'Show genetic space instead of the world' });
+  /** The long words do not fit beside the heading on a phone. */
+  const nameModeBtn = (toWorld: boolean): void => {
+    modeBtn.textContent = toWorld ? (isPhone() ? 'World' : 'Back to the world') : (isPhone() ? 'By DNA' : 'Genetic space');
+    modeBtn.setAttribute('aria-label', toWorld ? 'Show the world map instead of genetic space' : 'Show genetic space instead of the world');
+  };
+  nameModeBtn(false);
+  onPhoneChange(() => nameModeBtn(map?.mode() === 'genetic'));
   const back = h('button', { type: 'button', class: 'icon-btn peoples-close', 'aria-label': 'Back to the chromosomes', onclick: () => onLeave() }, icon('close'));
   const head = h('header', { class: 'peoples-head' },
     h('h2', { tabindex: '-1' }, 'Closest neighbours'),
@@ -43,7 +50,7 @@ export function createPeoples(ctx: Ctx, onRoute: (a: string | null, b: string | 
     if (!map) return;
     const next = map.mode() === 'world' ? 'genetic' : 'world';
     map.setMode(next);
-    modeBtn.textContent = next === 'genetic' ? 'Back to the world' : 'Genetic space';
+    nameModeBtn(next === 'genetic');
     modeBtn.setAttribute('aria-pressed', String(next === 'genetic'));
     caption.textContent = next === 'genetic'
       ? `Now every people sits where its DNA puts it, not where it lives. The two strongest patterns in ${num(data?.snps.pos.length ?? 0)} variants account for ${data?.pcVariance[0] ?? 0}% and ${data?.pcVariance[1] ?? 0}% of the variation. Nobody told it about the map.`

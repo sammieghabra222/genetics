@@ -92,10 +92,14 @@ h2:focus { outline: none; }
 .chip:hover { background: #FFE79A; }
 
 /* ---------- where you are ---------- */
-.place { position: absolute; left: 474px; top: 20px; right: 258px; transition: opacity .3s, color .45s, left .5s var(--ease); }
+.place { position: absolute; left: 474px; top: 20px; right: 258px; overflow: hidden; transition: opacity .3s, color .45s, left .5s var(--ease); }
 .place ol { display: flex; flex-wrap: nowrap; align-items: center; font-weight: 750; font-size: 18px; line-height: 1.2; white-space: nowrap; }
-.place li { display: flex; align-items: center; min-height: 32px; }
-.place li + li::before { content: ''; width: 16px; height: 4px; margin: 0 9px; border-radius: 2px; background: currentColor; opacity: .45; }
+.place li { display: flex; align-items: center; min-height: 32px; flex: none; }
+/* Only the last crumb, the one naming where you are, gives way when it is tight. */
+.place li:last-child { flex: 0 1 auto; min-width: 3em; }
+.place li > * { overflow: hidden; text-overflow: ellipsis; }
+.readout { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.place li + li::before { content: ''; flex: none; width: 16px; height: 4px; margin: 0 9px; border-radius: 2px; background: currentColor; opacity: .45; }
 .place button { font-weight: 550; min-height: 44px; margin: -6px -6px; padding: 0 6px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
 .place button:hover { text-decoration-color: currentColor; }
 .readout { font-size: 15px; font-weight: 550; font-variant-numeric: tabular-nums; }
@@ -274,7 +278,8 @@ h2:focus { outline: none; }
 @media (max-width: 1180px) and (min-width: 761px) {
   .wordmark { font-size: 68px; } .tagline { top: 88px; font-size: 17px; }
   .search { left: 370px; width: calc(100vw - 370px - 250px); }
-  .place { right: 240px; }
+  /* Not enough width to sit beside the search box and clear the buttons, so it drops a line. */
+  .place { left: 168px; right: 24px; top: 82px; }
   .ui:not(.is-home) .wordmark { transform: translate(-2px, 9px) scale(.48); }
   .has-panel .ruler-track { width: 48px; }
   .has-panel .ruler-stop { width: 48px; padding: 0; }
@@ -481,7 +486,7 @@ h2:focus { outline: none; }
 }
 @media (max-width: 860px) {
   .peoples { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: 'head' 'stage' 'side'; padding: 14px 14px 14px 16px; gap: 12px; }
-  .peoples-head { padding: 0 150px 6px 0; }
+  .peoples-head { padding: 0 108px 6px 0; }
   .peoples-head h2 { font-size: 26px; }
   .peoples-sub { display: none; }
   .mode-btn { right: 52px; height: 40px; padding: 0 12px; font-size: 15px; }

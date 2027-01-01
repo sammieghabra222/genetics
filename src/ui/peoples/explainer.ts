@@ -24,7 +24,7 @@ export function explainPair(d: Peoples, i: number, j: number, pick: (k: number) 
       ? 'Sampling can produce a negative estimate. We show it as approximately zero.'
       : 'A rounded zero still allows small differences between samples.') : null,
     h('p', { class: 'fst-rank small quiet' }, h('b', null, headline + '. '),
-      `Of ${num(total)} pairs shown from this study, ${num(larger)} are farther apart.`),
+      `Of ${num(total)} pairs${d.kind === 'regional' ? ' including ancient samples' : ' shown from this study'}, ${num(larger)} are farther apart.`),
     h('details', { class: 'fst-example small' },
       h('summary', null, 'What does a difference look like?'),
       h('p', null, 'Imagine one position where the DNA letter can be A or G. In one sample, 30 of 100 copies carry G. In the other, 32 do. Both have the same two letters, with a small difference in how often G occurs.'),
@@ -32,6 +32,7 @@ export function explainPair(d: Peoples, i: number, j: number, pick: (k: number) 
       link('How researchers measure genetic distance', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3759727/')));
 
   const scope = h('div', { class: 'pair-scope small' },
+    [A, B].some((p) => p.region === 'Ancient DNA') ? h('p', null, 'This comparison includes ancient DNA. The percentage cannot tell you how much ancestry comes from an ancient population.') : null,
     syrian ? h('p', null, 'The table uses one broad Syrian label. It gives no separate estimate for Syrian Sunnis.') : null,
     d.kind === 'global'
       ? h('p', null, 'This study includes individual DNA positions. Scroll down to see which letters were more frequent in each sample.')
@@ -61,12 +62,13 @@ export function explainPair(d: Peoples, i: number, j: number, pick: (k: number) 
     h('p', null, 'Small gaps can reflect sampling and rounding. These rankings describe study samples and cannot determine an individual’s ancestry or beliefs.'));
 
   const name = (r: Reference) => d.pops[r.k].name;
+  const label = (k: number) => d.pops[k].name + (d.pops[k].region === 'Ancient DNA' ? ' (ancient)' : '');
   function explain(r: Reference): string {
     if (!r.gap) return r.left < 0 || r.right < 0
-      ? `Both estimates for the ${name(r)} sample are consistent with zero.`
-      : `Both are the same distance from the ${name(r)} sample at the precision shown.`;
+      ? `Both estimates for the ${label(r.k)} sample are consistent with zero.`
+      : `Both are the same distance from the ${label(r.k)} sample at the precision shown.`;
     const nearer = r.left < r.right ? A : B;
-    return `The ${nearer.name} sample is closer to the ${name(r)} sample in this study.`;
+    return `The ${nearer.name} sample is closer to the ${label(r.k)} sample in this study.`;
   }
   const chart = (r: Reference, max: number) => {
     const line = (label: string, v: number, cls: string) =>
@@ -91,7 +93,7 @@ export function explainPair(d: Peoples, i: number, j: number, pick: (k: number) 
 
   const select = h('select', { class: 'fst-select', 'aria-label': 'Choose a third sample' },
     ...[...references].sort((a, b) => name(a).localeCompare(name(b))).map((r) =>
-      h('option', { value: r.k }, name(r))));
+      h('option', { value: r.k }, label(r.k))));
   const result = h('div', { 'aria-live': 'polite' });
   function update() {
     const r = references.find((x) => x.k === Number(select.value))!;
@@ -109,6 +111,6 @@ export function explainPair(d: Peoples, i: number, j: number, pick: (k: number) 
     h('p', null, 'Sorted by the larger FST percentage. Choose a row to change the second sample.'),
     h('div', { class: 'nb-pair small quiet' }, h('span', null, 'Sample'), h('span', null, A.name), h('span', null, B.name)),
     ...references.slice(0, 5).map(({ k, left, right }) => h('button', { class: 'nb-pair', type: 'button', onclick: () => pick(k) },
-      h('span', null, d.pops[k].name), h('span', null, fmt(left)), h('span', null, fmt(right)))));
+      h('span', null, label(k)), h('span', null, fmt(left)), h('span', null, fmt(right)))));
   return { summary, scope, examples, explore, methods, shared };
 }

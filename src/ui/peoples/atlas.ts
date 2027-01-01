@@ -58,6 +58,7 @@ const aliases: Record<string, string[]> = {
   'Greek Orthodox': ['Orthodox Christian'], 'Maronite Christians': ['Maronites', 'ماروني'],
 };
 const equivalents: Record<string, string> = {
+  'Han': 'Han Chinese',
   'Yoruba (HGDP)': 'Yoruba', 'Yoruba (Tishkoff)': 'Yoruba', 'Pathan': 'Pashtun',
   'Xibo': 'Xibe', 'Toscani': 'Tuscan', 'Mongola': 'Mongolian',
 };
@@ -90,7 +91,7 @@ export async function loadAtlas(panels: Peoples[]): Promise<Atlas> {
     byId.set(p.id, item);
   });
   for (const study of studies) {
-    const profile = samples.get(study.place + '/' + study.name);
+    const profile = samples.get(study.place + '/' + (equivalents[study.name] ?? study.name));
     if (profile) {
       profile.research = study;
       byId.set(study.id, profile);
@@ -122,19 +123,26 @@ export function searchAtlas(items: Entry[], input: string): Entry[] {
     const starts = (word: string) => item.terms.some((term) => (' ' + term).includes(' ' + word));
     if (!tokens.every(starts)) continue;
     const name = fold(item.name);
-    const score = name === q ? 10 : name.startsWith(q) ? 8 : item.terms.includes(q) ? 6
+    const exact = name === q || item.samples.some(({ panel, i }) => fold(panel.pops[i].name) === q);
+    const score = exact ? 10 : name.startsWith(q) ? 8 : item.terms.includes(q) ? 6
       : tokens.some((word) => (' ' + name).includes(' ' + word)) ? 4 : 2;
     hits.push({ item, score: score + (item.kind === 'dna' ? 1 : 0) });
   }
   return hits.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name)).map((x) => x.item);
 }
 
-// Prefer the currently displayed study. If another sample of the selected
-// community has a direct comparison, open the pair there without pooling.
-export function sharedSample(from: Entry, to: Entry, active: Peoples) {
-  if (from === to) return;
-  for (const a of [...from.samples].sort((x, y) => Number(y.panel === active) - Number(x.panel === active))) {
-    const b = to.samples.find((s) => s.panel === a.panel);
-    if (b) return { panel: a.panel, a: a.i, b: b.i };
-  }
+// Keep each measured pair separate, even when both profiles span several studies.
+export function sharedSamples(from: Entry, to: Entry) {
+  if (from === to) return [];
+  return from.samples.flatMap(({ panel, i: a }) => to.samples
+    .filter((s) => s.panel === panel)
+    .map(({ i: b }) => ({ panel, a, b })));
+}
+
+// Area suggestions require a separate choice. They never inherit a community's label.
+export function areaSamples(entries: Entry[], matches: Entry[]) {
+  const places = new Set(matches.map((item) => item.place));
+  if (places.size !== 1) return [];
+  return entries.filter((item) => item.kind === 'dna' && places.has(item.place) &&
+    !matches.includes(item) && item.samples.some(({ panel, i }) => panel.pops[i].region !== 'Ancient DNA'));
 }

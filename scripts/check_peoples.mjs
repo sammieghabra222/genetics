@@ -17,7 +17,7 @@ try {
   assert.equal(fstPercent(southern, 0.0005), '0.05%');
   assert.equal(fstPercent(communities, 0.00001), '0.001%');
   assert.equal(fstPercent(world, 0.11798), '11.798%');
-  assert.deepEqual(panels.map((p) => p.pops.length), [258, 67, 76, 8]);
+  assert.deepEqual(panels.map((p) => p.pops.length), [258, 101, 76, 8]);
   const ids = new Set();
   for (const d of panels) {
     for (const [i, p] of d.pops.entries()) {
@@ -40,10 +40,10 @@ try {
       }
     }
   }
-  const { loadAtlas, areas, histories, searchAtlas, sharedSample } = await vite.ssrLoadModule('/src/ui/peoples/atlas.ts');
+  const { loadAtlas, areas, histories, searchAtlas, sharedSamples, areaSamples } = await vite.ssrLoadModule('/src/ui/peoples/atlas.ts');
   const { entries, byId, places } = await loadAtlas(panels);
-  assert.equal(entries.length, 2658);
-  assert.equal(entries.filter((e) => e.kind === 'dna').length, 352);
+  assert.equal(entries.length, 2679);
+  assert.equal(entries.filter((e) => e.kind === 'dna').length, 377);
   assert.equal(new Set(entries.map((e) => e.id)).size, entries.length);
   assert.equal(byId.size, ids.size + 764 + 1428 + 141);
   for (const entry of entries) {
@@ -71,12 +71,33 @@ try {
   assert.equal(hits('Yoruba').length, 1);
   assert.equal(hits('Iraqi Kurdish', true).includes('meiraqikurds'), true);
   assert.equal(byId.get('gasp63').research.n, 152);
-  assert.equal(entries.filter((e) => e.kind === 'study').length, 114);
+  assert.equal(entries.filter((e) => e.kind === 'study').length, 110);
   assert.equal(entries.filter((e) => e.research).length, 141);
-  assert.equal(byId.get('ms465').samples.length, 4);
-  assert.equal(sharedSample(byId.get('ms465'), byId.get('gbr'), communities).panel, world);
-  assert.equal(sharedSample(byId.get('hosyrian'), byId.get('ms1214'), region), undefined);
-  assert.equal(sharedSample(byId.get('epr65202000'), byId.get('hosyrian'), region), undefined);
+  assert.equal(byId.get('ms465').samples.length, 5);
+  const pairs = (a, b) => sharedSamples(byId.get(a), byId.get(b));
+  assert(pairs('ms465', 'gbr').every((pair) => pair.panel === world));
+  assert.equal(pairs('ms465', 'gbr').length, 2);
+  assert.deepEqual(pairs('hosyrian', 'ms1214'), []);
+  assert.deepEqual(pairs('epr65202000', 'hohan'), []);
+  assert.equal(hits('Han Chinese')[0], 'ms601');
+  assert.equal(hits('Ancient DNA').length, 19);
+  assert.deepEqual(areaSamples(entries, searchAtlas(entries, 'Sunni Syrian')).map((e) => e.id), ['hosyrian']);
+  for (const han of ['hohan', 'ms601', 'han', 'chb', 'gasp58']) {
+    assert.equal(byId.get(han), byId.get('hohan'));
+    for (const ids of [[han, 'hosyrian'], ['hosyrian', han]]) {
+      const results = pairs(...ids);
+      assert.equal(results.length, 1);
+      const [{ panel, a, b }] = results;
+      assert.equal(panel, region);
+      assert.equal(panel.dist(a, b), 0.102);
+      assert.equal(panel.error(a, b), 0.001);
+      assert.equal(fstPercent(panel, panel.dist(a, b)), '10.2%');
+    }
+  }
+  assert.deepEqual(pairs('chs', 'hosyrian'), []);
+  assert.deepEqual(pairs('ms602', 'hosyrian'), []);
+  assert.equal(pairs('hohan', 'ms465').length, 7);
+  assert.equal(panels.reduce((sum, p) => sum + p.pops.length * (p.pops.length - 1) / 2, 0), 41081);
   assert.equal(southern.dist(6, 7), 0.0005);
   assert.equal(southern.dist(0, 2), 0.0006);
   assert.equal(southern.dist(4, 3), 0.0046);
@@ -84,12 +105,13 @@ try {
   const a = index(region, 'holebanesemuslim'), b = index(region, 'hosyrian');
   const pair = compareDistances(region, a, b);
   assert.equal(pair.distance, 0.002);
-  assert.deepEqual([pair.smaller, pair.equal, pair.larger, pair.total], [58, 88, 2065, 2211]);
-  assert.equal(pair.references.length, 65);
+  assert.deepEqual([pair.smaller, pair.equal, pair.larger, pair.total], [58, 90, 4902, 5050]);
+  assert.equal(pair.references.length, 99);
   assert(pair.references.every(({ k }) => k !== a && k !== b));
   const values = ({ k, left, right }) => [region.pops[k].name, left, right];
   assert.deepEqual(values(pair.similar), ['Palestinian', 0.004, 0.004]);
-  assert.deepEqual(values(pair.contrast), ['Lebanese Christian', 0.001, 0.004]);
+  assert.deepEqual(values(pair.contrast), ['Yoruba', 0.133, 0.126]);
+  assert.deepEqual(values(pair.references.find(({ k }) => k === index(region, 'holebanesechristian'))), ['Lebanese Christian', 0.001, 0.004]);
   assert.deepEqual(values(pair.references.find(({ k }) => k === index(region, 'hojordanian'))),
     ['Jordanian', 0.001, 0.002]);
   const reversed = compareDistances(region, b, a);

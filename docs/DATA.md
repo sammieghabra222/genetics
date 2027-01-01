@@ -24,8 +24,8 @@ Story text and its percentages come from the papers listed in each story in `src
 
 ## Human atlas
 
-Search covers 2,658 records across 211 geographic groupings. There are 352 DNA profiles,
-114 additional study entries, 764 community records and 1,428 historical records.
+Search covers 2,679 records across 220 geographic groupings. There are 377 DNA profiles,
+110 additional study entries, 764 community records and 1,428 historical records.
 These counts describe overlapping records, not distinct ethnicities. Neither ethnicity nor
 religion is inferred from genotypes. Regional history notes cite their own sources in the UI.
 
@@ -56,7 +56,7 @@ religion is inferred from genotypes. Regional history notes cite their own sourc
   sections of [GenomeAsia Table S1a](https://pmc.ncbi.nlm.nih.gov/articles/PMC7054211/).
   Code-only rows are excluded. Repeated country/label rows are summed, with Korea kept at peninsula
   level. Four additional study labels come from [Almarri et al. Fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC8445022/).
-  The atlas co-lists 27 matching names and places with existing DNA profiles. These study records
+  The atlas co-lists 31 matching names and places with existing DNA profiles. These study records
   never contribute genetic distances or increase sample sizes in another study.
 
 ### Rebuilding the directory
@@ -76,10 +76,12 @@ node scripts/check_peoples.mjs
 
 ### Comparison profiles
 
-The atlas co-lists 409 samples by place and name, preserving sample IDs for every pair.
+The atlas co-lists 443 samples by place and name, preserving sample IDs for every pair.
 Names with alternate spellings are mapped explicitly. The comparison search looks for a
 shared study and labels alternative samples. It never estimates distances through a third group.
-Some groups and participants occur in multiple panels. Some groups and participants occur in multiple panels.
+Some groups and participants occur in multiple panels. A name shared across studies can open
+several distinct comparisons. If a label has no measured pair, the atlas can suggest other samples
+in the area. Each selection uses its own study labels. No sample substitutes for an unmeasured subgroup.
 Only compare estimates within one panel. Rankings are descriptive, especially for small samples.
 Dots are spread to reduce overlap and represent locations only approximately. Community names
 reflect research labels that vary in scope and can include a language, location, or pooled group.
@@ -122,11 +124,15 @@ over shared markers, `1 - sum(mean within diversity) / sum(between diversity)`. 
 are retained and treated as tied with zero for rank summaries. The output contains only aggregate
 distances, marker counts and sample metadata. The build requires NumPy.
 
-### West Eurasia
+### Human Origins
 
 [Supplementary Table 3 of Lazaridis et al. (2016)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5003663/)
 reports FST below the diagonal and standard errors above it, rounded to three decimals.
-We retain 67 present-day samples in the West Eurasian block, giving 2,211 pairs. Estimates
+All 101 labels in the table are included, giving 5,050 measured pairs. Rankings include
+82 present-day and 19 ancient samples. The original filename `west-eurasia.json` is retained.
+Han and Han Chinese are co-listed within China, with separate samples and estimates.
+The northern and southern Han profiles remain separate. The Syrian–Han estimate is 0.102
+(cell CF96), with a standard error of 0.001 (CO87). Estimates
 rounding to zero do not establish identical frequencies or perfect precision. The table
 has no per-pair variant detail or sample counts. `scripts/west_eurasia.txt` maps original
 labels to display names, aliases and illustrative geographic anchors. These coordinates

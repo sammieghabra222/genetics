@@ -1,5 +1,5 @@
 import { h, icon, link, num, plural, s } from '../dom';
-import { areas, histories, searchAtlas, type Atlas, type Entry, type Point } from './atlas';
+import { areas, areaSamples, histories, searchAtlas, type Atlas, type Entry, type Point } from './atlas';
 import { declump } from './map';
 import { project } from './worldmap';
 
@@ -123,7 +123,8 @@ export function directory(atlas: Atlas, stage: HTMLElement, side: HTMLElement, n
   }
 
   function row(e: Entry): HTMLElement {
-    const label = e.historical?.year ? ' · ' + year(e.historical.year) : '';
+    const ancient = e.samples.some(({ panel, i }) => panel.pops[i].region === 'Ancient DNA');
+    const label = ancient ? ' · Ancient DNA' : e.historical?.year ? ' · ' + year(e.historical.year) : '';
     return h('button', { class: 'atlas-entry', 'data-entry': e.id, onclick: () => navigate(e.id),
       onpointerenter: () => highlight(dots.has(placeId(e.place)) ? placeId(e.place) : areaId(places[e.place].zone)),
       onpointerleave: () => highlight(null) },
@@ -168,6 +169,7 @@ export function directory(atlas: Atlas, stage: HTMLElement, side: HTMLElement, n
       e.research ? null : h('p', { class: 'atlas-notice' }, syrian
         ? 'The directory records Sunni Arabs in Syria. Our DNA studies report a broader Syrian sample, with no separate estimate for Syrian Sunnis.'
         : 'This record has no linked DNA comparison. A shared name or location alone cannot establish a genetic match.'),
+      dna.length ? h('section', null, h('h4', null, 'Explore DNA samples in this area'), list(dna)) : null,
       e.research ? studyNote(e) : record ? h('div', { class: 'small' },
         h('p', null, 'D-PLACE documents this society in ', record.region, record.year ? ' around ' + year(record.year) : '', '. The name and location reflect the historical source.'),
         link('D-PLACE · ' + record.ref, 'https://github.com/D-PLACE/dplace-cldf/blob/d82fbb6e955d3b33317b80ddc49455fe8a8b1b68/cldf/societies.csv#L' + record.line),
@@ -175,7 +177,6 @@ export function directory(atlas: Atlas, stage: HTMLElement, side: HTMLElement, n
         : h('p', { class: 'small' }, 'ETH Zürich’s ', link('Ethnic Power Relations directory', 'https://icr.ethz.ch/data/epr/core/beta.html'),
           ' records groups by country for research on political representation. Some labels cover several communities.'),
       historyNote(p.zone),
-      dna.length ? h('section', null, h('h4', null, 'DNA samples in this area'), list(dna)) : null,
       same.length ? h('section', null, h('h4', null, 'Same label elsewhere'), list(same)) : null,
       h('button', { class: 'nb-back', onclick: () => select(null) }, 'Search the whole atlas'));
   }
@@ -205,6 +206,14 @@ export function directory(atlas: Atlas, stage: HTMLElement, side: HTMLElement, n
       if (query.trim()) {
         const found = searchAtlas(pool, query);
         count.textContent = plural(found.length, 'match', 'matches') + ' worldwide';
+        if (onlyDNA && !found.length) {
+          const local = areaSamples(entries, searchAtlas(entries, query));
+          if (local.length) {
+            results.replaceChildren(h('p', { class: 'atlas-notice' },
+              'No matching DNA profile. These samples have different labels in the same area.'), list(local));
+            return;
+          }
+        }
         results.replaceChildren(found.length ? list(found) :
           h('p', { class: 'atlas-notice' }, onlyDNA ? 'No matching DNA profile. Turn off “DNA only” to include community and historical records.' : 'No matching record yet. Try a shorter name, another spelling or a place.'));
       } else if (place) {

@@ -3,8 +3,8 @@
 A playful way to explore the human genome. Every chromosome is a skein of yarn: pull the thread, meet the genes,
 and zoom down to the real A, C, G and T letters. Search 27,000 genes and 30,000 traits and diseases.
 
-The Human atlas (`#/neighbours`) lets you explore 2,658 overlapping records by region, place and community.
-352 DNA profiles link to 409 study samples in four comparison datasets. The atlas finds shared studies
+The Human atlas (`#/neighbours`) lets you explore 2,679 overlapping records by region, place and community.
+377 DNA profiles link to 443 study samples and 41,081 comparisons in four datasets. The atlas finds shared studies
 and keeps their rankings separate. See [sources and methods](docs/DATA.md) for coverage and rebuild steps.
 The historical and community directories use noncommercial licenses.
 

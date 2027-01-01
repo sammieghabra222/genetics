@@ -1,6 +1,6 @@
 import { explainPair } from './explainer';
 import { fstPercent } from './comparison';
-import { loadAtlas, searchAtlas, sharedSample, type Atlas } from './atlas';
+import { areaSamples, loadAtlas, searchAtlas, sharedSamples, type Atlas, type Entry } from './atlas';
 import { directory, historyNote, studyNote } from './directory';
 import type { Ctx } from '../ctx';
 import { big, h, icon, isPhone, link, num, onPhoneChange, plural } from '../dom';
@@ -52,7 +52,7 @@ export function createPeoples(ctx: Ctx, onRoute: (a: string | null, b: string | 
     zoomBtn.textContent = zoomIn ? 'Show world' : 'Zoom to selection';
   });
   const title = (d: Peoples): string => ({
-    global: 'DNA letters', regional: 'West Eurasia', communities: 'Worldwide', southern: 'South Africa',
+    global: 'DNA letters', regional: 'Human Origins', communities: 'Worldwide', southern: 'South Africa',
   })[d.kind];
   const source = (d: Peoples): HTMLElement => h('p', { class: 'small quiet nb-source' },
     link(d.source, d.sourceUrl));
@@ -111,7 +111,8 @@ export function createPeoples(ctx: Ctx, onRoute: (a: string | null, b: string | 
     a = d.pops.findIndex((p) => p.id === id);
     const j = d.pops.findIndex((p) => p.id === second);
     b = j < 0 || j === a ? null : j;
-    paint(route);
+    const requested = second && j < 0 ? atlas.byId.get(second) : null;
+    paint(route, requested?.name);
   }
 
   function activate(d: Peoples): void {
@@ -133,32 +134,33 @@ export function createPeoples(ctx: Ctx, onRoute: (a: string | null, b: string | 
     paint(true);
   }
 
-  function paint(route: boolean): void {
+  function paint(route: boolean, query = ''): void {
     const d = data;
     if (!d || !map || a === null) return;
     zoomBtn.hidden = true;
-    if (d.kind === 'communities') {
+    if (d.kind === 'communities' || d.kind === 'regional') {
       const indices = b !== null ? [a, b]
         : d.pops.flatMap((p, i) => p.where === d.pops[a!].where ? [i] : []);
       focus = indices;
       zoomBtn.hidden = !focus.length;
-      zoomBtn.textContent = 'Show world';
-      zoomBtn.setAttribute('aria-pressed', 'true');
-      map.focusGroup(focus);
+      const zoomIn = b !== null || d.kind === 'communities';
+      zoomBtn.textContent = zoomIn ? 'Show world' : 'Zoom to selection';
+      zoomBtn.setAttribute('aria-pressed', String(zoomIn));
+      map.focusGroup(zoomIn ? focus : []);
     }
     map.shade(a);
     map.select(a, b);
     if (route) onRoute(d.pops[a].id, b === null ? null : d.pops[b].id);
     describeMap();
-    if (b === null) side.replaceChildren(neighbours(d, a));
+    if (b === null) side.replaceChildren(neighbours(d, a, query));
     else side.replaceChildren(compare(d, a, b));
     side.scrollTop = 0;
     if (route && !isPhone()) side.querySelector<HTMLElement>('.nb-back, [aria-pressed="true"]')?.focus({ preventScroll: true });
   }
 
-  function searchBox(placeholder: string, render: (query: string) => void): HTMLElement {
+  function searchBox(placeholder: string, render: (query: string) => void, value: string): HTMLElement {
     const input = h('input', {
-      type: 'search', class: 'nb-input', autocomplete: 'off', spellcheck: 'false', dir: 'auto',
+      type: 'search', value, class: 'nb-input', autocomplete: 'off', spellcheck: 'false', dir: 'auto',
       'aria-label': placeholder, placeholder,
     });
     input.addEventListener('input', () => render(input.value.trim()));
@@ -179,47 +181,68 @@ export function createPeoples(ctx: Ctx, onRoute: (a: string | null, b: string | 
     },
       bar,
       h('span', { class: 'nb-name' }, p.name),
-      h('span', { class: 'nb-where quiet small' }, p.where,
+      h('span', { class: 'nb-where quiet small' }, p.region === 'Ancient DNA' ? 'Ancient DNA · ' : '', p.where,
         d.kind === 'regional' ? '' : ` · ${plural(d.pops[i].n, 'person', 'people')}`),
       dist !== undefined ? h('span', { class: 'nb-num' }, fstPercent(d, dist)) : null);
     return h('li', null, btn);
   }
 
-  function neighbours(d: Peoples, i: number): HTMLElement {
+  function neighbours(d: Peoples, i: number, query: string): HTMLElement {
     const p = d.pops[i];
     const ns = d.neighbours(i);
     const max = ns[ns.length - 1].d || 1;
     const results = h('div', { 'aria-live': 'polite' });
     const profile = atlas.byId.get(p.id)!;
+    const describe = (panel: Peoples, k: number) => panel.kind === 'global'
+      ? panel.pops[k].where + ' (' + panel.pops[k].panel + ')' : panel.pops[k].where;
+    const studyButton = ({ panel, a: left, b: right }: ReturnType<typeof sharedSamples>[number]) => {
+      const first = panel.pops[left], second = panel.pops[right];
+      return h('button', { class: 'atlas-entry', type: 'button', 'data-pair': first.id + '/' + second.id,
+        onclick: () => show(first.id, second.id, true) },
+        h('span', null, h('strong', null, first.name + ' and ' + second.name),
+          h('span', { class: 'small quiet' }, title(panel) + ' · ' +
+            (first.region === 'Ancient DNA' || second.region === 'Ancient DNA' ? 'Ancient DNA · ' : '') +
+            describe(panel, left) + ' / ' + describe(panel, right))),
+        h('span', { class: 'nb-num' }, fstPercent(panel, panel.dist(left, right))));
+    };
+    const alternativesFor = (items: Entry[]) => items.flatMap((item) => sharedSamples(profile, item))
+      .filter(({ panel, a }) => panel !== d || a !== i);
+    const extra = alternativesFor(atlas.entries);
     const render = (q: string): void => {
       const found = q ? searchAtlas(atlas.entries, q) : [];
       const filtered = q ? ns.filter(({ j }) => found.includes(atlas.byId.get(d.pops[j].id)!)) : ns;
       const list = h('ol', { class: 'nb-list nb-ranked' }, ...filtered.map((x) => row(d, x.j, x.d, max)));
-      if (!q) { results.replaceChildren(list); return; }
-      const options: HTMLElement[] = [];
-      for (const item of found) {
-        const pair = sharedSample(profile, item, d);
-        if (!pair || pair.panel === d) continue;
-        const { panel, a: left, b: right } = pair;
-        options.push(h('button', { class: 'atlas-entry', type: 'button',
-          onclick: () => show(panel.pops[left].id, panel.pops[right].id, true) },
-          item.name, h('span', { class: 'small quiet' }, title(panel), ' →')));
-      }
-      if (options.length) {
-        results.replaceChildren(h('p', { class: 'atlas-notice' },
-          'Another study measured both. Open a pair to compare its samples.'), ...options, list);
+      const options = q ? alternativesFor(found) : extra;
+      if (filtered.length || options.length) {
+        results.replaceChildren();
+        const more = options.length ? h('details', { class: 'atlas-history', open: !!q },
+          h('summary', null, 'More sample comparisons · ' + num(options.length)),
+          h('p', null, 'Each row opens the samples measured together in that study. Compare percentages within one study.'),
+          ...options.map(studyButton)) : null;
+        if (more && !q) results.append(more);
+        if (filtered.length) results.append(
+          h('div', { class: 'nb-key small quiet' }, title(d) + ' · closest first', h('span', null, 'Differentiation (FST)')), list);
+        if (more && q) results.append(more);
         return;
       }
-      if (filtered.length) { results.replaceChildren(list); return; }
+      const targets = found.filter((item) => item !== profile);
+      const local = areaSamples(atlas.entries, targets).flatMap((item) => sharedSamples(profile, item));
+      const dna = targets.filter((item) => item.kind === 'dna');
+      const otherStarts = !local.length && dna.length === 1
+        ? areaSamples(atlas.entries, [profile]).flatMap((item) => sharedSamples(item, dna[0])) : [];
       results.replaceChildren(h('p', { class: 'atlas-notice' },
         !found.length ? 'No matching record. Try another name or place.' :
         found.length === 1 && found[0] === profile ? 'Already selected. Choose another community.' :
+        local.length ? 'No direct comparison for that label. These other samples from the same area have separate measurements.' :
+        otherStarts.length ? 'No shared study for this pair. You can change the first sample to one of these others from the same area.' :
         'No direct comparison in a shared study. Open a record below to explore it separately.'),
-        ...found.filter((entry) => entry !== profile).slice(0, 10).map((entry) =>
+        ...local.map(studyButton),
+        ...otherStarts.map(studyButton),
+        ...targets.map((entry) =>
           h('button', { class: 'atlas-entry', onclick: () => show(entry.id, null, true) },
             entry.name, h('span', { class: 'small quiet' }, atlas.places[entry.place].name))));
     };
-    render('');
+    render(query);
     const sample = d.pops[i];
     const details = d.kind === 'regional' ? p.region + ' · ' + title(d)
       : p.where + ' · ' + plural(d.pops[i].n, 'person', 'people') + ' · ' + (d.kind === 'global' ? d.pops[i].panel : title(d));
@@ -229,19 +252,18 @@ export function createPeoples(ctx: Ctx, onRoute: (a: string | null, b: string | 
       h('h3', { class: 'nb-title' }, p.name),
       h('p', { class: 'small quiet' }, details),
       source(d),
+      historyNote(atlas.places[profile.place].zone),
       alternatives.length ? h('details', { class: 'atlas-history' },
         h('summary', null, 'Other samples under this name · ' + alternatives.length),
         ...alternatives.map(({ panel, i: k }) => h('button', { class: 'atlas-entry',
           onclick: () => show(panel.pops[k].id, null, true) },
-          panel.pops[k].where, h('span', { class: 'small quiet' }, title(panel),
-            panel.kind === 'regional' ? '' : ' · ' + panel.pops[k].n + ' people')))) : null,
+          describe(panel, k), h('span', { class: 'small quiet' }, title(panel),
+            panel.kind === 'regional' ? '' : ' · ' + panel.pops[k].n + ' people'))),
+        studyNote(profile)) : studyNote(profile),
       p.id === 'hosyrian' ? h('p', { class: 'nb-missing small' }, 'The Syrian sample has no separate estimates by city or religious community.') : null,
-      studyNote(profile),
-      historyNote(atlas.places[profile.place].zone),
       h('p', { class: 'nb-lede small' }, 'Lower percentages mean DNA variants occur at more similar rates. FST measures genetic differentiation. It doesn’t give the percentage of DNA letters that differ.',
         ns[0].d <= 0 ? ' Zero and negative estimates appear as ≈0%.' : ''),
-      searchBox('Compare with…', render),
-      h('div', { class: 'nb-key small quiet' }, 'Closest first', h('span', null, 'Differentiation (FST)')),
+      searchBox('Compare across all studies…', render, query),
       results);
   }
 

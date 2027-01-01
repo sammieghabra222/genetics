@@ -42,7 +42,8 @@ def build(path):
     rows = {cells[f'A{i}']: i for i in range(5, 106)}
     assert columns.keys() == rows.keys()
     pops = list(groups())
-    assert len({p['id'] for p in pops}) == len(pops) == 67
+    assert len({p['id'] for p in pops}) == len(pops) == len(rows)
+    assert {p['label'] for p in pops} == rows.keys()
     fst, se = [], []
     for a, b in itertools.combinations(pops, 2):
         first, last = sorted((a['label'], b['label']), key=rows.get)

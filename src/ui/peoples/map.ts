@@ -106,19 +106,17 @@ function principalComponents(p: GlobalPanel): [number, number][] {
 }
 
 export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: number | null) => void): MapView {
-  // Use the same transform for both coastlines and dots. The regional
-  // view covers the Atlantic islands through Iran, from Yemen to Iceland.
-  const regional = p.kind === 'regional';
+  // Human Origins includes worldwide references as well as West Eurasia.
   const south = p.kind === 'southern';
-  const zoom = regional ? 3.15 : south ? 13 : 1;
-  const [cx, cy] = project(regional ? 18 : south ? 28 : 0, regional ? 40 : south ? -27 : 0);
+  const zoom = south ? 13 : 1;
+  const [cx, cy] = project(south ? 28 : 0, south ? -27 : 0);
   const dx = MAP_W / 2 - cx * zoom, dy = MAP_H / 2 - cy * zoom;
   const anchors = p.pops.map((pop): [number, number] => {
     const [x, y] = project(pop.lon, pop.lat);
     return [x * zoom + dx, y * zoom + dy];
   });
-  const dense = p.kind === 'communities';
-  const overview = declump(anchors, regional || south ? 19 : dense ? 9 : 13);
+  const dense = p.kind === 'communities' || p.kind === 'regional';
+  const overview = declump(anchors, south ? 19 : dense ? 9 : 13);
   let world = overview;
   const genetic = p.kind === 'global' ? principalComponents(p) : overview;
 
@@ -263,9 +261,9 @@ export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: 
     },
     mode: () => mode,
     focusGroup(indices) {
-      if (p.kind !== 'communities') return;
+      if (!dense) return;
       const xs = indices.map((i) => anchors[i][0]), ys = indices.map((i) => anchors[i][1]);
-      const scale = indices.length ? Math.min(18,
+      const scale = indices.length ? Math.min(p.kind === 'regional' ? 4 : 18,
         (MAP_W - 140) / (Math.max(...xs) - Math.min(...xs)),
         (MAP_H - 120) / (Math.max(...ys) - Math.min(...ys))) : 1;
       const x = indices.length ? MAP_W / 2 - scale * (Math.max(...xs) + Math.min(...xs)) / 2 : 0;

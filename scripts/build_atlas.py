@@ -187,6 +187,15 @@ def build(folder):
         ('cee', 'Central and Eastern Europe', 'Europe', 51, 20),
         ('mes', 'Northern Mesopotamia', 'West Asia & North Africa', 36.5, 43),
         ('mic', 'Micronesia', 'Oceania', 7, 152),
+        ('ber', 'Bering Strait region', 'North America', 65, -168),
+        ('sib', 'Northeast Siberia', 'East & Southeast Asia', 66, 171),
+        ('amu', 'Lower Amur region', 'East & Southeast Asia', 52, 140),
+        ('kal', 'Kalahari', 'Africa', -20, 21),
+        ('eeu', 'Eastern Europe', 'Europe', 55, 43),
+        ('pre', 'Prehistoric Europe', 'Europe', 48, 15),
+        ('sca', 'Scandinavia', 'Europe', 58, 15),
+        ('ste', 'Eurasian steppe', 'South & Central Asia', 50, 51),
+        ('weu', 'Western Europe', 'Europe', 47, 7),
     ]:
         places[code] = dict(name=name,zone=zone,lat=lat,lon=lon,aka=[])
         names[name] = code

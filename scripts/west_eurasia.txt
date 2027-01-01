@@ -71,3 +71,44 @@ Sorb|Sorb|Lusatia|51.5 14.5|Sorbian
 Spanish|Spanish|Spain|40 -4|
 Spanish_North|Northern Spanish|Northern Spain|43 -4|
 Ukrainian|Ukrainian|Ukraine|49 32|
+[East Asia]
+Han|Han Chinese|China|34 113|Chinese Han,汉族,漢族,汉人
+Ami|Ami|Taiwan|23.5 121.4|Amis
+She|She|China|27 119|畲族
+[North Asia]
+Chukchi|Chukchi|Northeast Siberia|66 171|Chukotka
+Eskimo|Arctic sample|Bering Strait region|65 -168|Arctic
+Ulchi|Ulchi|Lower Amur region|52 140|Ulch
+[South Asia]
+Kharia|Kharia|India|22.5 84.5|
+Onge|Onge|Andaman Islands, India|10.7 92.5|Önge
+[Africa]
+Biaka|Biaka|Central African Republic|3.7 18|
+Ju_hoan_North|Northern Juǀ’hoan|Kalahari|-19.6 20.5|Ju hoan North,Juhoan,Ju hoansi
+Mbuti|Mbuti|Democratic Republic of the Congo|1.5 29|Ituri
+Yoruba|Yoruba|Nigeria|7.4 4.5|Yorùbá
+[South America]
+Karitiana|Karitiana|Brazil|-9 -64|Rondonia
+[Oceania]
+Nasoi|Nasoi|Bougainville|-6.3 155.5|Nasioi
+Papuan|Papuan|New Guinea|-6 144|Papua New Guinea
+[Ancient DNA]
+Anatolia_N|Neolithic Anatolia|Anatolia|39 31|Anatolian farmers,Turkey
+Armenia_ChL|Chalcolithic Armenia|Armenia|40 45|Copper Age Armenia
+Armenia_EBA|Early Bronze Age Armenia|Armenia|40 45|
+Armenia_MLBA|Middle and Late Bronze Age Armenia|Armenia|40 45|
+CHG|Caucasus hunter-gatherers|Caucasus|42 43|CHG
+EHG|Eastern hunter-gatherers|Eastern Europe|55 43|EHG
+Europe_EN|Early Neolithic Europe|Prehistoric Europe|48 15|Early European farmers
+Europe_LNBA|Late Neolithic and Bronze Age Europe|Prehistoric Europe|50 14|
+Europe_MNChL|Middle Neolithic and Copper Age Europe|Prehistoric Europe|47 12|Chalcolithic
+Iran_ChL|Chalcolithic Iran|Iran|34 48|Copper Age Iran
+Iran_N|Neolithic Iran|Iran|34 47|Zagros
+Levant_BA|Bronze Age Levant|Levant|32 36|Levantine
+Levant_N|Neolithic Levant|Levant|32 35.5|Levantine
+Natufian|Natufian hunter-gatherers|Levant|32.5 35|Natufians
+SHG|Scandinavian hunter-gatherers|Scandinavia|58 15|SHG
+Steppe_EMBA|Early and Middle Bronze Age steppe|Eurasian steppe|49 46|
+Steppe_Eneolithic|Eneolithic steppe|Eurasian steppe|51 49|Copper Age steppe
+Steppe_MLBA|Middle and Late Bronze Age steppe|Eurasian steppe|52 58|
+WHG|Western hunter-gatherers|Western Europe|47 7|WHG

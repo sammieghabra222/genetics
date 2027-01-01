@@ -1,0 +1,73 @@
+# Table 3 label | display name | geographic context | latitude longitude (illustrative) | search terms
+[Levant]
+Syrian|Syrian|Syria|35 38|سوريا,سورية,سوري,سوريون,Syrians
+Jordanian|Jordanian|Jordan|31 36.5|الأردن,أردني
+Lebanese|Lebanese|Lebanon|34 35.8|لبنان,لبناني
+Lebanese_Christian|Lebanese Christian|Lebanon|34 35.8|Christian Lebanese,مسيحي لبناني,لبناني مسيحي
+Lebanese_Muslim|Lebanese Muslim|Lebanon|34 35.8|Muslim Lebanese,مسلم لبناني,لبناني مسلم
+Palestinian|Palestinian|Palestine|31.8 35.2|فلسطين,فلسطيني
+Druze|Druze|Levant|32.8 35.4|Druz,دروز
+BedouinA|Bedouin A|Southern Levant|31 35|Beduin A
+BedouinB|Bedouin B|Southern Levant|31 35|Beduin B
+[West Asia]
+Assyrian|Assyrian|Northern Mesopotamia|36.5 43|آشوري
+Iranian|Iranian|Iran|32 53|ایران
+Saudi|Saudi|Saudi Arabia|24 45|السعودية,سعودي
+Turkish|Turkish|Türkiye|39 35|Turkey,Turk
+Cypriot|Cypriot|Cyprus|35 33|
+[Caucasus]
+Abkhasian|Abkhazian|Western Caucasus|43 41|Abkhaz
+Adygei|Adygei|Northwest Caucasus|44.6 40|Circassian,Adyghe
+Armenian|Armenian|Armenia|40 45|Հայաստան
+Balkar|Balkar|North Caucasus|43 43|
+Chechen|Chechen|Chechnya|43.3 45.7|
+Georgian|Georgian|Georgia|42 43.5|
+Kumyk|Kumyk|Northeast Caucasus|43 47|
+Lezgin|Lezgin|Eastern Caucasus|41.5 48|
+North_Ossetian|North Ossetian|North Ossetia|43 44|Ossetian
+[Jewish communities]
+Jew_Ashkenazi|Ashkenazi Jewish|Central and Eastern Europe|51 20|Ashkenazim
+Jew_Georgian|Georgian Jewish|Georgia|42 43.5|
+Jew_Iranian|Iranian Jewish|Iran|32 53|
+Jew_iraqi|Iraqi Jewish|Iraq|33 44|
+Jew_Libyan|Libyan Jewish|Libya|31 16|
+Jew_Moroccan|Moroccan Jewish|Morocco|32 -6|
+Jew_Tunisian|Tunisian Jewish|Tunisia|35 10|
+Jew_Turkish|Turkish Jewish|Türkiye|39 35|Turkey
+Jew_Yemenite|Yemenite Jewish|Yemen|15 45|Yemeni Jewish
+[Europe and Atlantic islands]
+Albanian|Albanian|Albania|41 20|
+Basque|Basque|Basque Country|43 -2|Euskadi
+Belarusian|Belarusian|Belarus|53 28|
+Bulgarian|Bulgarian|Bulgaria|42.5 25|
+Canary_Islander|Canary Islander|Canary Islands|28 -16|Canarian
+Croatian|Croatian|Croatia|45 16|
+Czech|Czech|Czechia|50 15|Czech Republic
+English|English|England|52 -1|UK,Britain
+Estonian|Estonian|Estonia|59 25|
+Finnish|Finnish|Finland|62 26|Suomi
+French|French|France|47 2|
+German|German|Germany|51 10|Deutschland
+Greek|Greek|Greece|39 22|
+Hungarian|Hungarian|Hungary|47 19|Magyar
+Icelandic|Icelandic|Iceland|65 -19|
+Irish|Irish|Ireland|53 -8|
+Irish_Ulster|Ulster Irish|Ulster, Ireland|55 -7|Northern Ireland
+Italian_North|Northern Italian|Northern Italy|45 10|North Italian
+Italian_South|Southern Italian|Southern Italy|40 16|South Italian
+Lithuanian|Lithuanian|Lithuania|55 24|
+Maltese|Maltese|Malta|36 14.4|
+Mordovian|Mordovian|Mordovia|54 44|Mordvin
+Norwegian|Norwegian|Norway|62 9|
+Orcadian|Orcadian|Orkney, Scotland|59 -3|UK
+Polish|Polish|Poland|52 19|
+Romanian|Romanian|Romania|46 25|
+Russian|Russian|European Russia|56 38|
+Sardinian|Sardinian|Sardinia, Italy|40 9|
+Scottish|Scottish|Scotland|56 -4|UK,Britain
+Shetlandic|Shetland Islander|Shetland, Scotland|60 -1|UK
+Sicilian|Sicilian|Sicily, Italy|37.5 14|
+Sorb|Sorb|Lusatia|51.5 14.5|Sorbian
+Spanish|Spanish|Spain|40 -4|
+Spanish_North|Northern Spanish|Northern Spain|43 -4|
+Ukrainian|Ukrainian|Ukraine|49 32|

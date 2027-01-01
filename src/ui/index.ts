@@ -102,8 +102,8 @@ export function createUI(root: HTMLElement, store: Store, engine: Engine): void 
   const tagline = h('p', { class: 'tagline' }, 'Your DNA is thread. Pick a strand and pull.');
   const aboutBtn = h('button', { type: 'button', class: 'about-btn', onclick: () => about.open() }, 'About');
   // There is no room for the long word beside the wordmark on a phone.
-  const mapBtn = h('button', { type: 'button', class: 'map-btn', 'aria-label': 'Closest neighbours map', onclick: () => navigate({ k: 'peoples' }, true) });
-  const nameMapBtn = (): void => { mapBtn.textContent = isPhone() ? 'Map' : 'Neighbours'; };
+  const mapBtn = h('button', { type: 'button', class: 'map-btn', 'aria-label': 'Human atlas', onclick: () => navigate({ k: 'peoples' }, true) });
+  const nameMapBtn = (): void => { mapBtn.textContent = isPhone() ? 'Atlas' : 'Human atlas'; };
   nameMapBtn();
   onPhoneChange(nameMapBtn);
   const crumbs = h('ol'), readout = h('p', { class: 'readout' });
@@ -208,7 +208,7 @@ export function createUI(root: HTMLElement, store: Store, engine: Engine): void 
       panel = null;
       sheet.close();
       hideCard();
-      document.title = 'Closest neighbours · Unravel';
+      document.title = 'Human atlas · Unravel';
       peoples.open(r.a ?? null, r.b ?? null);
       layout();
       return;

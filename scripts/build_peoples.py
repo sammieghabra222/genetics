@@ -20,7 +20,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from peoples_meta import ALIASES, MISSING, NAMES, REGIONS  # noqa: E402
+from peoples_meta import ALIASES, NAMES, REGIONS  # noqa: E402
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, 'public', 'data')
@@ -222,7 +222,6 @@ def main() -> None:
             'gene': gene_sym,
             'geneName': gene_name,
         },
-        'missing': [{'words': w, 'answer': a} for w, a in MISSING],
     }
     with open(os.path.join(OUT, 'peoples.json'), 'w') as fh:
         json.dump(out, fh, separators=(',', ':'))

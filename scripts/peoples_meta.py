@@ -95,7 +95,7 @@ ALIASES = {
     'asw': ['african american', 'black american', 'usa', 'united states', 'america'],
     'beb': ['bangladesh', 'bangladeshi', 'bengali', 'dhaka'],
     'cdx': ['dai', 'china', 'yunnan', 'tai'],
-    'ceu': ['european american', 'white american', 'utah', 'usa', 'united states', 'mormon', 'northern european'],
+    'ceu': ['european american', 'white american', 'utah', 'usa', 'united states', 'northern european'],
     'chb': ['china', 'chinese', 'beijing', 'han'],
     'chs': ['china', 'chinese', 'han', 'hunan', 'fujian'],
     'clm': ['colombia', 'medellin', 'latino', 'hispanic', 'south america'],
@@ -118,7 +118,7 @@ ALIASES = {
     'tsi': ['italy', 'italian', 'tuscany', 'florence'],
     'yri': ['nigeria', 'nigerian', 'yoruba', 'ibadan', 'west africa'],
     'adygei': ['circassian', 'caucasus', 'russia', 'adyghe'],
-    'balochi': ['baluchi', 'baloch', 'pakistan', 'iran'],
+    'balochi': ['baluchi', 'baloch', 'pakistan'],
     'bantukenya': ['kenya', 'bantu', 'east africa'],
     'bantusafrica': ['south africa', 'bantu', 'sotho', 'tswana'],
     'basque': ['euskadi', 'euskara', 'spain', 'france', 'pyrenees'],
@@ -130,10 +130,10 @@ ALIASES = {
     'colombian': ['colombia', 'amerindian', 'indigenous', 'amazon'],
     'dai': ['china', 'yunnan', 'tai'],
     'daur': ['dagur', 'china', 'manchuria'],
-    'druze': ['israel', 'lebanon', 'syria', 'carmel', 'religion', 'religious'],
+    'druze': ['israel', 'carmel', 'levant'],
     'french': ['france', 'paris', 'gaul'],
     'han': ['china', 'chinese'],
-    'hazara': ['afghanistan', 'pakistan', 'shia', 'mongol'],
+    'hazara': ['afghanistan', 'pakistan', 'mongol'],
     'hezhen': ['nanai', 'china', 'siberia', 'amur'],
     'italian': ['italy', 'bergamo', 'lombardy', 'northern italy'],
     'japanese': ['japan', 'nihon'],
@@ -147,7 +147,7 @@ ALIASES = {
     'melanesian': ['bougainville', 'papua new guinea', 'solomon', 'pacific', 'oceania'],
     'miaozu': ['miao', 'hmong', 'china', 'hunan'],
     'mongola': ['mongolia', 'mongol', 'inner mongolia', 'china'],
-    'mozabite': ['algeria', 'berber', 'amazigh', 'mzab', 'north africa', 'ibadi'],
+    'mozabite': ['algeria', 'berber', 'amazigh', 'mzab', 'north africa'],
     'naxi': ['china', 'yunnan', 'lijiang', 'nakhi'],
     'orcadian': ['orkney', 'scotland', 'britain', 'uk', 'norse'],
     'oroqen': ['china', 'siberia', 'tungus', 'manchuria'],
@@ -175,35 +175,3 @@ REGIONS = {
     'AFR': 'Africa', 'MID': 'Middle East and North Africa', 'EUR': 'Europe',
     'CSA': 'Central and South Asia', 'EAS': 'East Asia', 'OCE': 'Oceania', 'AMR': 'Americas',
 }
-
-# Words people are likely to type that no sample in this data answers to.
-# Each one gets an honest answer instead of a wrong match.
-MISSING = [
-    (['jew', 'jewish', 'judaism', 'ashkenazi', 'sephardi', 'sephardic', 'mizrahi', 'israelite'],
-     'No Jewish community was sampled in the two projects behind this map. Studies of Ashkenazi, '
-     'Sephardi and Mizrahi Jewish genetics exist, but their data is not in this open release, so '
-     'putting a pin here would be inventing one.'),
-    (['muslim', 'islam', 'christian', 'christianity', 'catholic', 'protestant', 'hindu', 'hinduism',
-      'buddhist', 'buddhism', 'sikh', 'sikhism', 'atheist', 'religion', 'religious', 'faith'],
-     'A faith is something people join, leave and are born into across every population on Earth, so '
-     'it has no DNA of its own. A religious community can pick up a genetic signature when people '
-     'mostly marry within it for many generations. The Druze here are one such community.'),
-    (['race', 'races', 'caucasian', 'white', 'black', 'brown', 'yellow', 'aryan', 'mongoloid', 'negroid'],
-     'Race is not one of the things measured here. The five or so races people usually name do not '
-     'line up with the genetic groupings: by most measures two people from different parts of Africa '
-     'can differ more than one of them differs from a European.'),
-    (['native american', 'american indian', 'first nations', 'inuit', 'aboriginal', 'australian aborigine'],
-     'Indigenous peoples of North America, the Arctic and Australia are almost absent from open '
-     'reference data, often by the communities\u2019 own decision about their data. The Karitiana, Surui, '
-     'Maya, Pima and Colombian samples here are the Americas\u2019 only representatives.'),
-    (['korean', 'korea', 'thai', 'thailand', 'turkish', 'turkey', 'greek', 'greece', 'egypt', 'egyptian',
-      'ethiopia', 'ethiopian', 'somali', 'iran', 'iranian', 'persian', 'iraq', 'iraqi', 'syria', 'syrian',
-      'lebanon', 'lebanese', 'armenia', 'armenian', 'kurd', 'kurdish', 'german', 'germany', 'poland',
-      'polish', 'ireland', 'irish', 'sweden', 'swedish', 'norway', 'norwegian', 'ukraine', 'ukrainian',
-      'morocco', 'moroccan', 'tunisia', 'libya', 'sudan', 'uganda', 'ghana', 'ethiopian', 'philippines',
-      'filipino', 'indonesia', 'indonesian', 'malaysia', 'malay', 'nepal', 'nepali', 'tibet', 'tibetan',
-      'australia', 'new zealand', 'maori', 'hawaii', 'hawaiian', 'samoa', 'tonga', 'fiji'],
-     'No sample from there is in this map. The two projects behind it covered 78 places, chosen in the '
-     '1990s and 2000s, and most of the world is not among them. The nearest sampled places are shown '
-     'below, but they are not a stand-in for the one you asked for.'),
-]

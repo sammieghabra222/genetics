@@ -1,7 +1,7 @@
 // The map of sampled peoples. One set of dots, two places to put them:
 // where the samples were collected, and where the DNA itself puts them.
 import { clamp, reduced, s, smooth, ticker } from '../dom';
-import type { Peoples } from './data';
+import type { GlobalPanel, Peoples } from './data';
 import { LAND, MAP_H, MAP_W, project } from './worldmap';
 
 export type Mode = 'world' | 'genetic';
@@ -13,10 +13,13 @@ export interface MapView {
   select(i: number | null, other?: number | null): void;
   setMode(m: Mode): void;
   mode(): Mode;
+  focusGroup(indices: number[]): void;
   destroy(): void;
 }
 
 const REGION_DYE: Record<string, string> = {
+  DIA: '#D4744A', LAT: '#9D3277', Levant: '#E8742F', 'West Asia': '#9B6BD8', Caucasus: '#2FA8A0',
+  'Jewish communities': '#E8325A', 'Europe and Atlantic islands': '#5C8DEF',
   AFR: '#F0A03C', MID: '#E8742F', EUR: '#5C8DEF', CSA: '#9B6BD8', EAS: '#3DBE8B', OCE: '#2FA8A0', AMR: '#E8325A',
 };
 /** Near on the left, far on the right, like a thread fading out. */
@@ -49,7 +52,7 @@ function unwrap(d: string): string {
 }
 
 /** Spread overlapping dots apart so every people stays clickable. */
-function declump(pts: [number, number][], r: number): [number, number][] {
+export function declump(pts: [number, number][], r: number): [number, number][] {
   const out = pts.map((p) => [...p] as [number, number]);
   for (let pass = 0; pass < 60; pass++) {
     let moved = 0;
@@ -70,10 +73,7 @@ function declump(pts: [number, number][], r: number): [number, number][] {
   return out;
 }
 
-export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: number | null) => void): MapView {
-  // ---- where each dot sits, in both layouts ----
-  const world = declump(p.pops.map((x) => project(x.lon, x.lat)), 13);
-
+function principalComponents(p: GlobalPanel): [number, number][] {
   // The two strongest patterns in the DNA, turned so they line up with the
   // real map: the match is the point, so it should not need explaining.
   const pcs = p.pops.map((x) => x.pc);
@@ -102,12 +102,30 @@ export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: 
   const gx = ease(col(xk).map((v) => v * xs)), gy = ease(col(yk).map((v) => v * ys));
   const [x0, x1] = span(gx), [y0, y1] = span(gy);
   const fit = (v: number, a: number, b: number, lo: number, hi: number): number => lo + ((v - a) / (b - a || 1)) * (hi - lo);
-  const genetic = declump(gx.map((v, i) => [fit(v, x0, x1, 110, MAP_W - 110), fit(gy[i], y0, y1, 70, MAP_H - 70)] as [number, number]), 19);
+  return declump(gx.map((v, i) => [fit(v, x0, x1, 110, MAP_W - 110), fit(gy[i], y0, y1, 70, MAP_H - 70)] as [number, number]), 19);
+}
+
+export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: number | null) => void): MapView {
+  // Use the same transform for both coastlines and dots. The regional
+  // view covers the Atlantic islands through Iran, from Yemen to Iceland.
+  const regional = p.kind === 'regional';
+  const south = p.kind === 'southern';
+  const zoom = regional ? 3.15 : south ? 13 : 1;
+  const [cx, cy] = project(regional ? 18 : south ? 28 : 0, regional ? 40 : south ? -27 : 0);
+  const dx = MAP_W / 2 - cx * zoom, dy = MAP_H / 2 - cy * zoom;
+  const anchors = p.pops.map((pop): [number, number] => {
+    const [x, y] = project(pop.lon, pop.lat);
+    return [x * zoom + dx, y * zoom + dy];
+  });
+  const dense = p.kind === 'communities';
+  const overview = declump(anchors, regional || south ? 19 : dense ? 9 : 13);
+  let world = overview;
+  const genetic = p.kind === 'global' ? principalComponents(p) : overview;
 
   // ---- drawing ----
-  const land = LAND.map((d) => s('path', { d: unwrap(d), class: 'map-land' }));
+  const land = LAND.map((d) => s('path', { d: unwrap(d), class: 'map-land', 'vector-effect': 'non-scaling-stroke' }));
   const sea = s('rect', { x: 0, y: 0, width: MAP_W, height: MAP_H, class: 'map-sea' });
-  const landLayer = s('g', { class: 'map-world' }, sea, ...land);
+  const landLayer = s('g', { class: 'map-world' }, sea, s('g', { transform: `translate(${dx} ${dy}) scale(${zoom})` }, ...land));
   const linkLine = s('line', { class: 'map-link', x1: 0, y1: 0, x2: 0, y2: 0, hidden: true });
 
   const dots = p.pops.map((pop, i) => {
@@ -116,8 +134,18 @@ export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: 
     const dot = s('circle', { r: 5.5, class: 'map-core', fill: REGION_DYE[pop.regionId] ?? '#9B6BD8' });
     g.append(halo, dot);
     g.addEventListener('click', () => onPick(i));
-    g.addEventListener('pointerenter', () => onHover(i));
-    g.addEventListener('pointerleave', () => onHover(null));
+    g.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(i); }
+    });
+    const highlight = (value: number | null): void => {
+      hovered = value;
+      onHover(value);
+      paintLabel();
+    };
+    g.addEventListener('pointerenter', () => highlight(i));
+    g.addEventListener('pointerleave', () => highlight(null));
+    g.addEventListener('focus', () => highlight(i));
+    g.addEventListener('blur', () => highlight(null));
     return { g, halo, dot };
   });
   const dotLayer = s('g', { class: 'map-dots' }, ...dots.map((d) => d.g));
@@ -127,9 +155,19 @@ export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: 
   const labelText = s('text', { class: 'map-label-text', 'text-anchor': 'middle' });
   label.append(labelBg, labelText);
 
+  // One tab stop for the map. All samples also have native list buttons.
+  dotLayer.addEventListener('keydown', (event) => {
+    const step = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1
+      : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const visible = dots.filter(({ g }) => !g.hasAttribute('hidden'));
+    const index = visible.findIndex(({ g }) => g === event.target);
+    visible[(index + step + visible.length) % visible.length]?.g.focus();
+  });
   const el = s('svg', {
-    viewBox: `0 0 ${MAP_W} ${MAP_H}`, class: 'map', role: 'img',
-    'aria-label': `Where the ${p.pops.length} sampled peoples live`,
+    viewBox: `0 0 ${MAP_W} ${MAP_H}`, class: 'map', role: 'group',
+    'aria-label': `Approximate locations of ${p.pops.length} samples`,
   }, landLayer, linkLine, dotLayer, label);
 
   // ---- the morph between the two layouts ----
@@ -140,6 +178,7 @@ export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: 
     for (let i = 0; i < dots.length; i++) {
       const x = world[i][0] + (genetic[i][0] - world[i][0]) * e;
       const y = world[i][1] + (genetic[i][1] - world[i][1]) * e;
+      dots[i].g.toggleAttribute('hidden', x < 0 || x > MAP_W || y < 0 || y > MAP_H);
       dots[i].g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
     }
     landLayer.style.opacity = String(1 - e * 0.94);
@@ -169,19 +208,20 @@ export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: 
   }
   function paintLabel(): void {
     const i = hovered ?? (against !== null ? null : picked);
-    if (i === null) { label.setAttribute('hidden', ''); return; }
+    if (i === null || dots[i].g.hasAttribute('hidden')) { label.setAttribute('hidden', ''); return; }
     const e = smooth(t);
     const x = world[i][0] + (genetic[i][0] - world[i][0]) * e;
     const y = world[i][1] + (genetic[i][1] - world[i][1]) * e;
     label.removeAttribute('hidden');
     labelText.textContent = p.pops[i].name;
-    const w = p.pops[i].name.length * 7.4 + 16;
+    const w = Math.max(labelText.getComputedTextLength(), p.pops[i].name.length * 7.4) + 18;
+    const labelX = clamp(x, w / 2, MAP_W - w / 2);
     const up = y > 44;
-    labelBg.setAttribute('x', String(x - w / 2));
+    labelBg.setAttribute('x', String(labelX - w / 2));
     labelBg.setAttribute('y', String(up ? y - 36 : y + 14));
     labelBg.setAttribute('width', String(w));
     labelBg.setAttribute('height', '21');
-    labelText.setAttribute('x', String(x));
+    labelText.setAttribute('x', String(labelX));
     labelText.setAttribute('y', String(up ? y - 21 : y + 29));
   }
 
@@ -190,7 +230,8 @@ export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: 
       const { g, dot } = dots[i];
       const isPicked = i === picked, isAgainst = i === against;
       let fill = REGION_DYE[p.pops[i].regionId] ?? '#9B6BD8';
-      let r = 5.5;
+      let r = dense && world === overview ? 3.8 : 5.5;
+      dots[i].halo.setAttribute('r', String(r + 2));
       if (from !== null && i !== from) {
         const ns = p.neighbours(from);
         const max = ns[ns.length - 1].d || 1;
@@ -201,7 +242,7 @@ export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: 
       dot.setAttribute('fill', fill);
       g.classList.toggle('is-picked', isPicked || isAgainst);
       g.classList.toggle('is-dim', from !== null && !isPicked && !isAgainst && p.dist(from, i) > 0 && i !== from);
-      g.setAttribute('tabindex', '0');
+      g.setAttribute('tabindex', i === (from ?? 0) ? '0' : '-1');
     }
     paintLink();
     paintLabel();
@@ -221,6 +262,19 @@ export function createMap(p: Peoples, onPick: (i: number) => void, onHover: (i: 
       tick.wake();
     },
     mode: () => mode,
+    focusGroup(indices) {
+      if (p.kind !== 'communities') return;
+      const xs = indices.map((i) => anchors[i][0]), ys = indices.map((i) => anchors[i][1]);
+      const scale = indices.length ? Math.min(18,
+        (MAP_W - 140) / (Math.max(...xs) - Math.min(...xs)),
+        (MAP_H - 120) / (Math.max(...ys) - Math.min(...ys))) : 1;
+      const x = indices.length ? MAP_W / 2 - scale * (Math.max(...xs) + Math.min(...xs)) / 2 : 0;
+      const y = indices.length ? MAP_H / 2 - scale * (Math.max(...ys) + Math.min(...ys)) / 2 : 0;
+      landLayer.setAttribute('transform', `translate(${x} ${y}) scale(${scale})`);
+      world = indices.length ? declump(anchors.map(([u, v]) => [u * scale + x, v * scale + y]), 21) : overview;
+      place();
+      paint();
+    },
     destroy() { tick.stop(); },
   };
 }

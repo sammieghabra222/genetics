@@ -1,20 +1,19 @@
-// The sampled-populations data: who was sampled, how far apart they are, and
-// the allele frequency of every sampled variant in every one of them.
-//
-// Both files are fetched only when the map is first opened.
+// Each panel has its own distance matrix. Only the sequence panel has variant frequencies.
 
 export interface People {
   id: string;
   name: string;
   where: string;
-  panel: 'HGDP' | '1000 Genomes';
   region: string;
   regionId: string;
   lat: number;
   lon: number;
+  aka: string[];
+}
+interface GlobalSample extends People {
+  panel: 'HGDP' | '1000 Genomes';
   n: number;
   pc: [number, number, number];
-  aka: string[];
 }
 export interface Snps {
   chrom: string[];
@@ -28,11 +27,10 @@ interface Raw {
   built: string;
   source: string;
   sourceUrl: string;
-  pops: People[];
+  pops: GlobalSample[];
   fst: number[];
   pcVariance: number[];
   snps: Snps;
-  missing: { words: string[]; answer: string }[];
 }
 
 /** One variant where two peoples differ, strongest first. */
@@ -55,30 +53,126 @@ export interface Compare {
   hist: number[];       // 20 buckets of |a - b| from 0 to 1
 }
 
-export interface Peoples {
-  pops: People[];
+interface Distances {
+  dist(i: number, j: number): number;
+  neighbours(i: number): { j: number; d: number }[];
+}
+
+interface RegionalPanel extends Distances {
+  kind: 'regional';
+  pops: (People & { label: string })[];
+  source: string;
+  sourceUrl: string;
+  error(i: number, j: number): number;
+}
+
+interface CommunitiesPanel extends Distances {
+  kind: 'communities';
+  pops: (People & { label: string; n: number; origin: string; approximate: boolean })[];
+  source: string;
+  sourceUrl: string;
+  markers(i: number, j: number): number;
+}
+
+interface SouthernPanel extends Distances {
+  kind: 'southern';
+  pops: (People & { n: number })[];
+  source: string;
+  sourceUrl: string;
+}
+
+// Sengupta et al., Supplementary Fig. 3d. Preserve the lower triangle in
+// the printed order. Locations are approximate language areas from Fig. 1.
+export function southernPanel(): SouthernPanel {
+  const rows: [string, number, number, number, string[], number[]][] = [
+    ['Pedi', 80, -24.5, 29.5, ['Northern Sotho', 'Sepedi'], []],
+    ['Sotho', 46, -28.5, 27, ['Sesotho'], [4]],
+    ['Swazi', 30, -26, 31, ['Swati', 'siSwati'], [6, 4]],
+    ['Tsonga', 80, -23.7, 31, ['XiTsonga'], [18, 24, 11]],
+    ['Tswana', 73, -26, 25.5, ['Setswana'], [11, 4, 21, 46]],
+    ['Venda', 24, -22.9, 30, ['Tshivenda'], [15, 16, 15, 11, 44]],
+    ['Xhosa', 63, -32, 28, ['isiXhosa'], [18, 7, 12, 39, 19, 32]],
+    ['Zulu', 80, -28.7, 30.5, ['isiZulu'], [10, 5, 4, 26, 19, 27, 5]],
+  ];
+  const pops = rows.map(([name, n, lat, lon, aka]) => ({
+    id: 'za' + name.toLowerCase(), name, n, lat, lon, aka, where: 'South Africa',
+    regionId: 'AFR', region: 'Southern Africa',
+  }));
+  const fst = rows.flatMap((_, i) => rows.slice(i + 1).map((row) => row[5][i] / 10000));
+  return { kind: 'southern', pops, ...distances({ pops, fst }),
+    source: 'Sengupta et al. (2021), Fig. S3d', sourceUrl: 'https://doi.org/10.1038/s41467-021-22207-y' };
+}
+
+export type Peoples = SouthernPanel | GlobalPanel | RegionalPanel | CommunitiesPanel;
+export interface GlobalPanel extends Distances {
+  kind: 'global';
+  pops: GlobalSample[];
   snps: Snps;
   built: string;
   source: string;
   sourceUrl: string;
   pcVariance: number[];
-  missing: { words: string[]; answer: string }[];
-  /** Genetic distance (Fst) between two peoples. */
-  dist(i: number, j: number): number;
-  /** Everyone else, closest first. */
-  neighbours(i: number): { j: number; d: number }[];
   freq(pop: number, snp: number): number;
   compare(i: number, j: number): Compare;
 }
 
-let cached: Promise<Peoples> | null = null;
+let cached: Promise<GlobalPanel> | null = null;
 
-export function loadPeoples(): Promise<Peoples> {
+export function loadPeoples(): Promise<GlobalPanel> {
   cached ??= build();
   return cached;
 }
 
-async function build(): Promise<Peoples> {
+function triangle(i: number, j: number, n: number): number {
+  const [a, b] = i < j ? [i, j] : [j, i];
+  return (a * (2 * n - a - 1)) / 2 + (b - a - 1);
+}
+
+function distances(raw: { pops: People[]; fst: number[] }): Distances {
+  const n = raw.pops.length;
+  if (raw.fst.length !== n * (n - 1) / 2) throw new Error('Incomplete distance table');
+  const dist = (i: number, j: number) => i === j ? 0 : raw.fst[triangle(i, j, n)];
+  const near: { j: number; d: number }[][] = [];
+  return {
+    dist,
+    neighbours(i) {
+      near[i] ??= raw.pops
+        .map((_, j) => ({ j, d: dist(i, j) }))
+        .filter((x) => x.j !== i)
+        .sort((x, y) => x.d - y.d);
+      return near[i]!;
+    },
+  };
+}
+
+export async function loadCommunities(): Promise<CommunitiesPanel> {
+  const r = await fetch(`${import.meta.env.BASE_URL || '/'}data/communities.json`);
+  if (!r.ok) throw new Error(`communities.json ${r.status}`);
+  const raw: { pops: CommunitiesPanel['pops']; fst: number[]; markers: number[] } = await r.json();
+  if (raw.fst.length !== raw.markers.length) throw new Error('Incomplete marker counts');
+  return {
+    kind: 'communities', pops: raw.pops, ...distances(raw),
+    markers: (i, j) => raw.markers[triangle(i, j, raw.pops.length)],
+    source: 'Pemberton et al. (2013), MS5435',
+    sourceUrl: 'https://web.stanford.edu/group/rosenberglab/diversity.html#2013',
+  };
+}
+
+export async function loadRegional(): Promise<RegionalPanel> {
+  const r = await fetch(`${import.meta.env.BASE_URL || '/'}data/west-eurasia.json`);
+  if (!r.ok) throw new Error(`west-eurasia.json ${r.status}`);
+  const raw: { pops: Omit<RegionalPanel['pops'][number], 'regionId'>[]; fst: number[]; se: number[] } = await r.json();
+  if (raw.fst.length !== raw.se.length) throw new Error('Incomplete uncertainty table');
+  const pops = raw.pops.map((p) => ({ ...p, regionId: p.region }));
+  return {
+    kind: 'regional', pops, ...distances({ pops, fst: raw.fst }),
+    error: (i, j) => i === j ? 0 : raw.se[triangle(i, j, pops.length)],
+    source: 'Lazaridis et al. (2016), Table S3',
+    sourceUrl: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5003663/#associated-data',
+  };
+}
+
+async function build(): Promise<GlobalPanel> {
   const base = import.meta.env.BASE_URL || '/';
   const [raw, buf] = await Promise.all([
     fetch(`${base}data/peoples.json`).then((r) => {
@@ -94,13 +188,6 @@ async function build(): Promise<Peoples> {
   const q = new Uint8Array(buf);
   if (q.length !== n * m) throw new Error('frequency table does not match the index');
 
-  const dist = (i: number, j: number): number => {
-    if (i === j) return 0;
-    const [a, b] = i < j ? [i, j] : [j, i];
-    // flat upper triangle, row by row
-    return raw.fst[(a * (2 * n - a - 1)) / 2 + (b - a - 1)];
-  };
-  const near: ({ j: number; d: number }[] | undefined)[] = Array.from({ length: n });
   const cmp = new Map<string, Compare>();
 
   return {
@@ -110,18 +197,11 @@ async function build(): Promise<Peoples> {
     source: raw.source,
     sourceUrl: raw.sourceUrl,
     pcVariance: raw.pcVariance,
-    missing: raw.missing,
-    dist,
-    neighbours(i) {
-      near[i] ??= raw.pops
-        .map((_, j) => ({ j, d: dist(i, j) }))
-        .filter((x) => x.j !== i)
-        .sort((x, y) => x.d - y.d);
-      return near[i]!;
-    },
+    kind: 'global',
+    ...distances(raw),
     freq: (pop, snp) => q[pop * m + snp] / 254,
     compare(i, j) {
-      const key = i < j ? `${i}:${j}` : `${j}:${i}`;
+      const key = `${i}:${j}`;
       const hit = cmp.get(key);
       if (hit) return hit;
       const oi = i * m, oj = j * m;
@@ -164,44 +244,5 @@ async function build(): Promise<Peoples> {
   };
 }
 
-/** Normalise for matching what someone types. */
-const fold = (s: string): string => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-
-export interface PeopleHit { pop: number; score: number; }
-
-/** Search the sampled peoples by name, place, language or everyday word. */
-export function findPeople(p: Peoples, query: string, limit = 8): PeopleHit[] {
-  const q = fold(query);
-  if (!q) return [];
-  const out: PeopleHit[] = [];
-  p.pops.forEach((pop, i) => {
-    const name = fold(pop.name), where = fold(pop.where);
-    let score = 0;
-    if (name === q) score = 100;
-    else if (name.startsWith(q)) score = 80;
-    else if (name.includes(q)) score = 60;
-    else if (where.startsWith(q)) score = 55;
-    else if (where.includes(q)) score = 40;
-    for (const a of pop.aka) {
-      const f = fold(a);
-      if (f === q) score = Math.max(score, 90);
-      else if (f.startsWith(q)) score = Math.max(score, 70);
-      else if (q.length >= 4 && f.includes(q)) score = Math.max(score, 45);
-    }
-    if (score) out.push({ pop: i, score: score + Math.min(9, pop.n / 20) });
-  });
-  return out.sort((a, b) => b.score - a.score).slice(0, limit);
-}
-
-/** An honest answer for a word that no sample in the data answers to. */
-export function missingAnswer(p: Peoples, query: string): string | null {
-  const q = fold(query);
-  if (!q) return null;
-  for (const { words, answer } of p.missing) {
-    for (const w of words) {
-      const f = fold(w);
-      if (q === f || q.split(' ').includes(f) || (f.includes(' ') && q.includes(f))) return answer;
-    }
-  }
-  return null;
-}
+export const fold = (s: string): string => s.toLowerCase().normalize('NFD')
+  .replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

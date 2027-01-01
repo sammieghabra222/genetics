@@ -15,9 +15,11 @@ export function createAbout(): { el: HTMLDialogElement; open(): void } {
       h('li', null, 'The colors are ours. DNA has none.'),
       h('li', null, 'You have two copies of chromosomes 1 to 22. We hang one of each, plus X and Y.'),
       h('li', null, 'Most traits come from many small nudges plus your surroundings. “Linked to” means people who have the letter show the trait a little more often. It does not mean the letter causes it.')),
-    h('h3', null, 'About the neighbours map'),
-    h('p', null, 'The map shows the 76 places on Earth where people were sampled for the two big open reference projects. They are sampled populations, not races and not religions: a faith is something people join and leave, so it has no DNA of its own, and the handful of religious communities on the map are there because they were sampled as communities, not because belief is heritable. Most of the world is missing, and where it is missing the map says so instead of guessing.'),
-    h('p', null, 'Two peoples almost never differ in which letters they carry, only in how common each letter is. Every comparison is built from a genome-wide sample of 15,185 common variants, so it is a fair sample rather than a cherry-picked one, but it is a sample: the numbers would shift a little with a different draw. The distance shown is Fst. Groups with only a handful of people sequenced carry more noise, which is why each one shows its sample size.'),
+    h('h3', null, 'About the human atlas'),
+    h('p', null, 'The atlas brings together DNA comparisons, study records, community labels and historical sources. Entries overlap. A historical name may be outdated, and the country where a point falls today may differ from its historical setting. Pins show approximate locations. Some are spread apart for readability.'),
+    h('p', null, 'DNA marks a profile with comparisons. Study means that a paper names the group, but we have no rankings from that study for it. The community directory describes political groupings recorded in 2023. The historical directory describes societies at particular times and places. Neither directory defines genetic populations.'),
+    h('p', null, 'Smaller FST values mean more similar marker frequencies. A small sample can change the rankings, and estimates close to zero can even be negative. Each study uses different markers and people, so the map only compares samples within a dataset. These comparisons cannot tell you your own ancestry.'),
+    h('p', null, 'Worldwide compares repeated stretches of DNA. South Africa compares eight language groups. West Eurasia uses published distances and approximate regional locations. DNA letters lets you explore 15,185 selected variants, including many chosen because their frequencies differ across samples. Its percentages describe those positions alone.'),
     h('h3', null, 'Not medical advice'),
     h('p', null, 'Nothing here can tell you about your own health. For that, talk to a doctor or a genetic counsellor.'),
     h('h3', null, 'Where it comes from'),
@@ -29,8 +31,20 @@ export function createAbout(): { el: HTMLDialogElement; open(): void } {
       src('ClinVar, December 28, 2026', 'https://www.ncbi.nlm.nih.gov/clinvar/', 'Variants and diseases, reported by labs'),
       src('MedlinePlus Genetics', 'https://medlineplus.gov/genetics/', 'Plain-language gene summaries'),
       src('NCBI Gene', 'https://www.ncbi.nlm.nih.gov/gene', 'Gene names and summaries'),
+      src('Sengupta et al. (2021)', 'https://doi.org/10.1038/s41467-021-22207-y', 'South African sample sizes and distances from Supplementary Figure 3d, adapted under CC BY 4.0'),
+      src('GenomeAsia 100K Consortium (2019)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7054211/', 'Named Asian and Oceanian study samples from Table S1a'),
+      src('Almarri et al. (2021)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8445022/', 'Middle Eastern study groups from Figure 1'),
+      src('Pemberton et al. (2013)', 'https://web.stanford.edu/group/rosenberglab/diversity.html', 'Communities uses the MS5435 subset with close relatives removed within samples'),
+      src('Lazaridis et al. (2016)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5003663/', 'West Eurasia uses present-day comparisons from Supplementary Table 3'),
       src('gnomAD v3.1.2, HGDP and 1000 Genomes', 'https://gnomad.broadinstitute.org/downloads#v3-hgdp-1kg', 'Allele frequencies for the 76 sampled peoples, from the Human Genome Diversity Project and the 1000 Genomes Project'),
-      src('Natural Earth', 'https://www.naturalearthdata.com/', 'The coastlines on the map')));
+      src('Natural Earth', 'https://www.naturalearthdata.com/', 'Coastlines and simplified country outlines')),
+    h('h3', null, 'Directory credits'),
+    h('p', null, link('D-PLACE, Kirby et al. (2016)', 'https://d-place.org/download'),
+      ' · Selected historical names, dates and locations grouped by society identifier. Adapted under ',
+      link('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/'), '.'),
+    h('p', null, link('EPR Core 2023 beta', 'https://icr.ethz.ch/data/epr/core/beta.html'),
+      ' by Vogt, Bormann, Rüegger, Cederman, Hunziker and Girardin. Selected 2023 group names with standardized country codes. The adapted group directory is licensed under ',
+      link('CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'), '.'));
   el.addEventListener('click', (e) => { if (e.target === el) el.close(); });
   return { el, open: () => el.showModal() };
 }
